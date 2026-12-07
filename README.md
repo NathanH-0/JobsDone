@@ -12,6 +12,8 @@
 A tiny Mac menu bar app that makes Warcraft noises at your GitHub PRs and issues.
 
 Open one: **“Work work.”** Merge one: **“Job’s done!”**
+When required CI checks pass and your PR is ready to merge, you get a separate **Ready to merge** alert.
+
 Someone else commits to it: **“Hmmm?”**
 
 Someone else comments on it: **“Get ’em!”** Conversation comments, inline comments, and review messages each link to the comment.

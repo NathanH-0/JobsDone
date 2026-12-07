@@ -521,7 +521,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             return section
         }
         let setup = section("SIGN IN", "Install GitHub CLI, then run in Terminal:\ngh auth login --hostname github.com", command: "gh auth login --hostname github.com")
-        let watching = section("WHAT GETS CELEBRATED", "Your authored PRs: “Work Work” when opened, “Job’s done” when merged, “Hmmm?” for commits by other GitHub authors on your PRs, and “Get ’em!” for their comments. “Something need doing?” when anyone opens an issue in a repository you own. Set the GitHub polling interval in Settings. Checks catch up after sleep. Earlier events stay silent.")
+        let watching = section("WHAT GETS CELEBRATED", "Your authored PRs: “Work Work” when opened, “Okie dokie” when ready to merge, “Job’s done” when merged, “Hmmm?” for commits by other GitHub authors on your PRs, and “Get ’em!” for their comments. You also get alerts when CI fails or a reviewer requests changes on your PR. “Something need doing?” when anyone opens an issue in a repository you own. Set the GitHub polling interval in Settings. Checks catch up after sleep. Earlier events stay silent.")
         let controlsHelp = section("CONTROLS", "Turn off Play Celebration Sound to mute without stopping checks. Pause holds new alerts until you resume. Test Notifications and Open at Login are in the Peon menu. Keyboard: ⌘⇧M opens the menu from Help; use arrow keys and Return on Recent Activity.")
         let notices = section("NOTIFICATIONS", "Peon toasts show the real portrait and may appear during Focus. Choose macOS Notification as the Notification style in Settings for system banners and Focus handling. PR and issue links stay in Recent Activity after a toast closes.")
         let controls = NSStackView()
@@ -568,17 +568,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
                 self.apply(await NotificationSettingsSnapshot.current())
             }, playSound: { await self.playSound(event: $0, repository: $1) }, post: {
                 await self.post(event: $0.event, repository: $0.repository, id: $0.id, subtitle: $0.subtitle,
-                                body: $0.body, url: $0.url, issueOpened: $0.issueOpened, opened: $0.opened, committed: $0.committed)
+                                body: $0.body, url: $0.url)
             })
             session.login = login
             session.recentIssues = history.issues
             session.recent = history.merged; session.recentOpened = history.opened; session.recentCommits = history.commits
+            session.recentFailures = history.failures
+            session.recentRequests = history.requests
+            session.recentReady = history.ready
             session.recentComments = history.comments
             session.lastCheck = lastCheck
             await session.run()
             login = session.login
             history = ActivityHistory(opened: session.recentOpened, merged: session.recent, issues: session.recentIssues,
-                                      commits: session.recentCommits, comments: session.recentComments)
+                                      commits: session.recentCommits, ready: session.recentReady, failures: session.recentFailures,
+                                      requests: session.recentRequests, comments: session.recentComments)
             lastCheck = session.lastCheck; monitorError = session.monitorError
         }
     }
@@ -609,24 +613,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         }
     }
 
-    func post(event: NotificationEvent? = nil, repository: String = "", id: String, subtitle: String, body: String, url: String, issueOpened: Bool = false, opened: Bool = false, committed: Bool = false, commented: Bool = false) async {
+    func post(event: NotificationEvent? = nil, repository: String = "", id: String, subtitle: String, body: String, url: String, sampleEvent: NotificationEvent = .merged) async {
         guard !Task.isCancelled, notificationState.canPost else { return }
         if let event {
             guard !paused, preferences.allows(event, repository: repository) else { return }
         }
         if let output = configuration.output { output(id); return }
-        let soundEvent: NotificationEvent = event ?? (commented ? .commented : issueOpened ? .issueOpened : committed ? .committed : opened ? .opened : .merged)
+        let soundEvent: NotificationEvent = event ?? sampleEvent
         let content = UNMutableNotificationContent()
-        content.title = soundEvent == .commented ? "Get ’em!" : issueOpened ? "Something need doing?" : committed ? "Hmmm?" : opened ? "Work Work! ⚒" : "Job’s done! ⚒"
+        switch soundEvent {
+        case .mergeReady: (content.title, content.categoryIdentifier) = ("Ready to merge", "READY_PR")
+        case .ciFailed: (content.title, content.categoryIdentifier) = ("CI failed", "CI_FAILED_PR")
+        case .changesRequested: (content.title, content.categoryIdentifier) = ("Changes requested", "CHANGES_REQUESTED_PR")
+        case .commented: (content.title, content.categoryIdentifier) = ("Get ’em!", "COMMENT_PR")
+        case .issueOpened: (content.title, content.categoryIdentifier) = ("Something need doing?", "OPENED_ISSUE")
+        case .committed: (content.title, content.categoryIdentifier) = ("Hmmm?", "COMMIT_PR")
+        case .opened: (content.title, content.categoryIdentifier) = ("Work Work! ⚒", "OPENED_PR")
+        case .merged: (content.title, content.categoryIdentifier) = ("Job’s done! ⚒", "MERGED_PR")
+        }
         content.subtitle = subtitle
         content.body = body
-        content.categoryIdentifier = soundEvent == .commented ? "COMMENT_PR" : issueOpened ? "OPENED_ISSUE" : committed ? "COMMIT_PR" : opened ? "OPENED_PR" : "MERGED_PR"
         content.userInfo = ["url": url]
         if usesPeonToasts {
             content.interruptionLevel = .passive
             if notificationState == .ready {
                 let preview = ToastPreview(subtitle: subtitle, body: body, previewsEnabled: toastPreviewsEnabled)
-                peonToasts.show(id: id, title: content.title, subtitle: preview.subtitle, body: preview.body, duration: preferences.notificationDuration, issueOpened: issueOpened) { [weak self] in self?.open(url) }
+                peonToasts.show(id: id, title: content.title, subtitle: preview.subtitle, body: preview.body, duration: preferences.notificationDuration, issueOpened: soundEvent == .issueOpened) { [weak self] in self?.open(url) }
             }
         }
         if !usesPeonToasts && soundEnabled && systemSoundAllowed && nativeSoundTypes.insert(soundEvent.rawValue).inserted {
@@ -643,19 +655,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         } catch { deliveryWarning = "macOS could not accept the notification. Review Notification Settings and try the test again." }
     }
 
-    @objc private func test() { runTest(opened: false) }
+    @objc private func test() { runTest(event: .merged) }
 
     @objc private func runTest(_ sender: NSMenuItem) {
         switch sender.representedObject as? ActivityKind {
-        case .opened: runTest(opened: true)
-        case .issue: runTest(opened: false, issueOpened: true)
-        case .commit: runTest(opened: false, committed: true)
-        case .comment: runTest(opened: false, commented: true)
-        case .merged, nil: runTest(opened: false)
+        case .opened: runTest(event: .opened)
+        case .issue: runTest(event: .issueOpened)
+        case .commit: runTest(event: .committed)
+        case .mergeReady: runTest(event: .mergeReady)
+        case .ciFailed: runTest(event: .ciFailed)
+        case .changesRequested: runTest(event: .changesRequested)
+        case .comment: runTest(event: .commented)
+        case .merged, nil: runTest(event: .merged)
         }
     }
 
-    private func runTest(opened: Bool, committed: Bool = false, issueOpened: Bool = false, commented: Bool = false) {
+    private func runTest(event: NotificationEvent) {
         guard !configuration.isolated else { return }
         guard !testing else { return }
         guard !busy else {
@@ -668,9 +683,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         Task {
             defer { testing = false; refreshMenu() }
             apply(await NotificationSettingsSnapshot.current())
-            await playSound(soundEvent: commented ? .commented : issueOpened ? .issueOpened : committed ? .committed : opened ? .opened : .merged)
+            await playSound(soundEvent: event)
             let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
-            await post(id: "jobsdone-test-current", subtitle: commented ? "Sample comment by another author" : issueOpened ? "Sample opened issue notification" : committed ? "Sample commit by another author" : opened ? "Sample opened PR notification" : "Sample merge notification", body: "Job’s Done \(version) test — click to open GitHub.", url: issueOpened ? "https://github.com/issues" : "https://github.com/pulls", issueOpened: issueOpened, opened: opened, committed: committed, commented: commented)
+            let subtitle: String = switch event {
+            case .mergeReady: "Sample PR ready to merge"
+            case .ciFailed: "Sample failed CI checks"
+            case .changesRequested: "Sample review requesting changes"
+            case .commented: "Sample comment by another author"
+            case .issueOpened: "Sample opened issue notification"
+            case .committed: "Sample commit by another author"
+            case .opened: "Sample opened PR notification"
+            case .merged: "Sample merge notification"
+            }
+            await post(id: "jobsdone-test-current", subtitle: subtitle, body: "Job’s Done \(version) test — click to open GitHub.",
+                       url: event == .issueOpened ? "https://github.com/issues" : "https://github.com/pulls", sampleEvent: event)
             if notificationState != .ready {
                 let focusNote = usesPeonToasts ? "" : " Focus may also suppress macOS banners."
                 alert("Test completed — notifications need setup", "\(notificationState.explanation)\n\nYour GitHub events will still appear in Recent Activity. Select “\(notificationState.actionTitle)” in the Peon menu to enable notifications.\(focusNote)")

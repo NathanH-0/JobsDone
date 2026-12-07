@@ -38,6 +38,10 @@ MainActor.assumeIsolated {
         issueToggle.performClick(nil)
         require(!delegate.preferences.isEnabled(.issueOpened), "issue toggle saves preference")
         issueToggle.performClick(nil)
+        let readyToggle = switches.first { $0.identifier?.rawValue == "mergeReady" }!
+        readyToggle.performClick(nil)
+        require(!delegate.preferences.isEnabled(.mergeReady), "merge-ready toggle saves preference")
+        readyToggle.performClick(nil)
         let commentToggle = switches.first { $0.identifier?.rawValue == "commented" }!
         commentToggle.performClick(nil)
         require(!delegate.preferences.isEnabled(.commented), "comment toggle saves preference")
@@ -130,7 +134,7 @@ MainActor.assumeIsolated {
         require(!scheduled.isEmpty && scheduled.allSatisfy { $0 == 30 }, "new event toast reads changed duration")
         require(posted.last == "real-duration", "event reached notification boundary")
         presenter.dismissAll()
-        await delegate.post(event: .issueOpened, repository: "owner/repo", id: "issue-native", subtitle: "Issue opened · owner/repo #4", body: "Something need doing?", url: "https://github.com/owner/repo/issues/4", issueOpened: true)
+        await delegate.post(event: .issueOpened, repository: "owner/repo", id: "issue-native", subtitle: "Issue opened · owner/repo #4", body: "Something need doing?", url: "https://github.com/owner/repo/issues/4")
         let issueWindow = app.windows.first { $0.title == "Job’s Done — Issue opened · owner/repo #4" && $0.isVisible }!
         require(views(issueWindow.contentView!).compactMap { $0 as? NSButton }.contains { $0.title == "Open Issue" }, "issue toast offers Open Issue")
         let issueBitmap = issueWindow.contentView!.bitmapImageRepForCachingDisplay(in: issueWindow.contentView!.bounds)!
@@ -140,6 +144,16 @@ MainActor.assumeIsolated {
         } catch {
             fputs("FAIL: issue capture write: \(error)\n", stderr); exit(1)
         }
+        presenter.dismissAll()
+        await delegate.post(event: .mergeReady, repository: "owner/repo", id: "ready-native", subtitle: "owner/repo #4",
+                            body: "Improve notifications", url: "https://github.com/owner/repo/pull/4")
+        let readyWindow = app.windows.first { $0.title == "Job’s Done — owner/repo #4" && $0.isVisible }!
+        let readyView = readyWindow.contentView!
+        require(views(readyView).compactMap { $0 as? NSTextField }.contains { $0.stringValue == "Ready to merge" }, "ready toast has event title")
+        let readyBitmap = readyView.bitmapImageRepForCachingDisplay(in: readyView.bounds)!
+        readyView.displayIgnoringOpacity(readyView.bounds, in: NSGraphicsContext(bitmapImageRep: readyBitmap)!)
+        do { try readyBitmap.representation(using: .png, properties: [:])!.write(to: evidence.appendingPathComponent("ready-toast-view.png")) }
+        catch { fputs("FAIL: ready toast capture: \(error)\n", stderr); exit(1) }
         presenter.dismissAll()
         await delegate.post(event: .commented, repository: "owner/repo", id: "comment-native", subtitle: "New comment · owner/repo #4", body: "@reviewer: Looks good!", url: "https://github.com/owner/repo/pull/4#issuecomment-1")
         let commentWindow = app.windows.first { $0.title == "Job’s Done — New comment · owner/repo #4" && $0.isVisible }!

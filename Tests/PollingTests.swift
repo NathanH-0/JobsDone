@@ -48,7 +48,7 @@ private final class PollFixture {
         })
         session = PollingSession(github: github, store: StateStore(directory: directory), now: { self.start.addingTimeInterval(10) }, paused: { self.paused }, prepareDelivery: {}, playSound: { _, _ in self.boundary?("sound"); return false }, post: { [weak self] event in
             guard let self else { return }
-            await self.app.post(event: event.event, repository: event.repository, id: event.id, subtitle: event.subtitle, body: event.body, url: event.url, issueOpened: event.issueOpened, opened: event.opened, committed: event.committed)
+            await self.app.post(event: event.event, repository: event.repository, id: event.id, subtitle: event.subtitle, body: event.body, url: event.url)
         })
         var state = try StateStore(directory: directory).load(login: "alice", now: start)
         state.commits!.initialized = true

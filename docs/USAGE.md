@@ -12,11 +12,17 @@ New PRs include drafts. Existing PRs stay quiet when monitoring first starts;
 after that, missed events catch up when the app runs again. Event links
 remain in the menu after a notification disappears.
 
+**PR ready to merge** alerts you when GitHub allows an open, non-draft PR to merge and its required CI checks are satisfied. PRs already ready on the first check stay quiet. A new head commit can trigger another alert when it qualifies. Click the notification to open the PR.
+
+**CI failed on your PR** opens the PR’s checks when a check or commit status fails on its current head, including optional checks. Existing failures stay quiet on the first poll. Another failing commit, or a new failure after an observed recovery, can alert again.
+
+**Changes requested on your PR** opens the submitted review and names the reviewer. Each request gets one alert, including reviews with an empty summary. Both alerts have separate switches in Settings.
+
 ## Recent Activity
 
 The Peon menu lists the five newest events under **Recent Activity**, newest
 first, with the repository, number, and age. When there are more, **All
-Activity** groups every saved event into Opened PRs, Merged PRs, New Issues,
+Activity** groups every saved event into Ready to Merge, Opened PRs, Merged PRs, New Issues,
 Commits by Others, and Comments by Others. Each group keeps the last 10 events.
 Use **Test Notifications** to preview each alert.
 
@@ -56,7 +62,7 @@ histories. Toasts do not expire while VoiceOver or Switch Control is active.
 ## Filters, pause, and mute
 
 Open **Settings…** with **Command-comma**. Changes save immediately and apply
-to all GitHub accounts on this Mac. Choose alerts for opened PRs, merged PRs,
+to all GitHub accounts on this Mac. Choose alerts for opened, merge-ready, and merged PRs,
 commits and comments by others, and issues opened in your repositories.
 
 To ignore a repository, enter its exact **owner/repository** and press Return.

@@ -53,8 +53,10 @@ struct SoundPackRegistry {
     static let bundled = SoundPackRegistry(packs: [
         SoundPack(id: "peon", name: "Peon", directory: Bundle.main.bundleURL
             .appendingPathComponent("Contents/Resources/SoundPacks/peon", isDirectory: true),
-                  sounds: ["WorkWork.wav", "JobsDone.wav", "Hmmm.wav", "SomethingNeedDoing.wav", "GetEm.wav"],
+                  sounds: ["WorkWork.wav", "JobsDone.wav", "Hmmm.wav", "SomethingNeedDoing.wav", "GetEm.wav", "OkieDokie.wav", "ReadyToWork.wav",
+                           "NotThatKindOfOrc.wav", "WhatYouWant.wav"],
                   eventSounds: [.opened: "WorkWork.wav", .merged: "JobsDone.wav",
-                                .committed: "Hmmm.wav", .issueOpened: "SomethingNeedDoing.wav", .commented: "GetEm.wav"])
+                                .committed: "Hmmm.wav", .issueOpened: "SomethingNeedDoing.wav", .commented: "GetEm.wav", .mergeReady: "OkieDokie.wav",
+                                .ciFailed: "NotThatKindOfOrc.wav", .changesRequested: "WhatYouWant.wav"])
     ], defaultID: "peon")
 }

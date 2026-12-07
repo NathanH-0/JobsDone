@@ -14,10 +14,15 @@ Peon's defaults are:
 | Event | Sound file |
 | --- | --- |
 | PR opened | `WorkWork.wav` |
+| PR ready to merge | `OkieDokie.wav` |
+| CI failed | `NotThatKindOfOrc.wav` |
+| Changes requested | `WhatYouWant.wav` |
 | PR merged | `JobsDone.wav` |
 | Other-author commit | `Hmmm.wav` |
 | Issue opened | `SomethingNeedDoing.wav` |
 | Comment by another author | `GetEm.wav` |
+
+The pack also includes `ReadyToWork.wav` (“Ready to work!”) for future use.
 
 The mapping supplies defaults in code; per-event sound selection in Settings
 is future work. The Settings

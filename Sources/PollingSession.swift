@@ -8,6 +8,8 @@ struct GitHubResponses {
     var candidates: @MainActor (String, Date?, Date) async throws -> [CommitPR]
     var commits: @MainActor (CommitPR) async throws -> [PRCommit]
 
+    var openPRs: @MainActor (String) async throws -> [MergeCandidate] = { _ in [] }
+    var readyPRs: @MainActor ([MergeCandidate]) async throws -> [MergeCandidate] = { try GitHub.readyPRs(in: $0) }
     var commentCandidates: @MainActor (String, Date) async throws -> [CommentCandidate] = { _, _ in [] }
     var comments: @MainActor (CommentCandidate, Date) async throws -> [CommentNotice] = { _, _ in [] }
     var issues: @MainActor (String, Date) async throws -> [OpenedIssue]
@@ -18,6 +20,8 @@ struct GitHubResponses {
         opened: { login, since in try await Task.detached { try GitHub.opened(login: login, since: since) }.value },
         candidates: { login, since, baseline in try await Task.detached { try GitHub.commitCandidates(login: login, since: since, baselineSince: baseline) }.value },
         commits: { pr in try await Task.detached { try GitHub.commits(on: pr) }.value },
+        openPRs: { login in try await Task.detached { try GitHub.openPRs(login: login) }.value },
+        readyPRs: { prs in try await Task.detached { try GitHub.readyPRs(in: prs) }.value },
         commentCandidates: { login, since in try await Task.detached { try GitHub.commentCandidates(login: login, since: since) }.value },
         comments: { candidate, since in try await Task.detached { try GitHub.comments(on: candidate, since: since) }.value },
         issues: { login, since in try await Task.detached { try GitHub.issues(login: login, since: since) }.value })
@@ -30,9 +34,6 @@ struct Delivery {
     var subtitle: String
     var body: String
     var url: String
-    var issueOpened = false
-    var opened = false
-    var committed = false
 }
 
 @MainActor
@@ -49,6 +50,9 @@ final class PollingSession {
     var recentIssues: [OpenedIssue] = []
     var recentOpened: [OpenedPR] = []
     var recentCommits: [CommitNotice] = []
+    var recentFailures: [ObservedPR] = []
+    var recentRequests: [CommentNotice] = []
+    var recentReady: [ObservedPR] = []
     var recentComments: [CommentNotice] = []
     var lastCheck: Date?
     var monitorError: String?
@@ -68,10 +72,13 @@ final class PollingSession {
             let started = now()
             let account = try await github.login()
             guard !paused(), !Task.isCancelled else { return }
-            if login != account { recent = []; recentIssues = []; recentOpened = []; recentCommits = []; recentComments = [] }
+            if login != account { recent = []; recentIssues = []; recentOpened = []; recentCommits = []; recentComments = []; recentReady = []; recentFailures = []; recentRequests = [] }
             login = account
             var state = try store.load(login: account, now: started)
             try store.save(state, login: account)
+            recentFailures = state.ciFailures?.recent ?? []
+            recentRequests = state.comments?.recentRequests ?? []
+            recentReady = state.mergeReady?.recent ?? []
             recentIssues = state.issues?.recent ?? []
             recent = state.recent
             recentOpened = state.opened?.recent ?? []
@@ -106,6 +113,7 @@ final class PollingSession {
             guard try await checkCommits(state: &state, account: account, started: started,
                                          failures: &failures) else { return }
             guard try await checkComments(state: &state, account: account, started: started, failures: &failures) else { return }
+            guard try await checkReady(state: &state, account: account, started: started, failures: &failures) else { return }
             lastCheck = now()
             monitorError = failures.isEmpty ? nil : failures.joined(separator: "\n\n")
         } catch { monitorError = error.localizedDescription }
@@ -126,7 +134,7 @@ final class PollingSession {
             guard !paused(), !Task.isCancelled else { return false }
             if !playedOpenedSound { playedOpenedSound = await playSound(.opened, pr.repository.nameWithOwner) }
             guard !paused(), !Task.isCancelled else { return false }
-            await post(Delivery(event: .opened, repository: pr.repository.nameWithOwner, id: "opened-" + pr.id, subtitle: "Opened · \(pr.repository.nameWithOwner) #\(pr.number)", body: pr.title, url: pr.url, opened: true))
+            await post(Delivery(event: .opened, repository: pr.repository.nameWithOwner, id: "opened-" + pr.id, subtitle: "Opened · \(pr.repository.nameWithOwner) #\(pr.number)", body: pr.title, url: pr.url))
             openedState.record(pr)
             state.opened = openedState
             try store.save(state, login: account)
@@ -144,7 +152,7 @@ final class PollingSession {
             guard !paused(), !Task.isCancelled else { return false }
             if !playedSound { playedSound = await playSound(.issueOpened, issue.repository.nameWithOwner) }
             guard !paused(), !Task.isCancelled else { return false }
-            await post(Delivery(event: .issueOpened, repository: issue.repository.nameWithOwner, id: "issue-" + issue.id, subtitle: "Issue opened · \(issue.repository.nameWithOwner) #\(issue.number)", body: issue.title, url: issue.url, issueOpened: true))
+            await post(Delivery(event: .issueOpened, repository: issue.repository.nameWithOwner, id: "issue-" + issue.id, subtitle: "Issue opened · \(issue.repository.nameWithOwner) #\(issue.number)", body: issue.title, url: issue.url))
             issueState.record(issue)
             state.issues = issueState
             try store.save(state, login: account)
@@ -185,7 +193,7 @@ final class PollingSession {
             return true
         }
         guard !paused(), !Task.isCancelled else { return false }
-        var playedSound = false
+        var played = Set<NotificationEvent>()
         var failedPRs = 0
         for candidate in candidates where commentsState.needsCheck(candidate) {
             guard !paused(), !Task.isCancelled else { return false }
@@ -200,14 +208,18 @@ final class PollingSession {
             for notice in commentsState.pending(comments, login: account) {
                 guard !paused(), !Task.isCancelled else { return false }
                 let repository = notice.pr.repository.nameWithOwner
-                if !playedSound { playedSound = await playSound(.commented, repository) }
+                let event: NotificationEvent = notice.changesRequested == true ? .changesRequested : .commented
+                if !played.contains(event), await playSound(event, repository) { played.insert(event) }
                 guard !paused(), !Task.isCancelled else { return false }
-                await post(Delivery(event: .commented, repository: repository, id: "comment-" + notice.id,
-                                    subtitle: "New comment · \(repository) #\(notice.pr.number)",
-                                    body: "@\(notice.author): \(notice.body)", url: notice.url))
+                let requested = event == .changesRequested
+                let label = requested ? "Changes requested" : "New comment"
+                await post(Delivery(event: event, repository: repository, id: (requested ? "review-" : "comment-") + notice.id,
+                                    subtitle: "\(label) · \(repository) #\(notice.pr.number)",
+                                    body: "@\(notice.author): \(notice.summary)", url: notice.url))
                 commentsState.record(notice)
                 state.comments = commentsState
                 try store.save(state, login: account)
+                recentRequests = commentsState.recentRequests ?? []
                 recentComments = commentsState.recent
             }
             commentsState.snapshot(candidate, at: started)
@@ -245,7 +257,7 @@ final class PollingSession {
                     if !playedCommitSound { playedCommitSound = await playSound(.committed, pr.repository.nameWithOwner) }
                     guard !paused(), !Task.isCancelled else { return false }
                     let author = notice.commit.author.user!.login
-                    await post(Delivery(event: .committed, repository: pr.repository.nameWithOwner, id: "commit-" + notice.id, subtitle: "New commit · \(pr.repository.nameWithOwner) #\(pr.number)", body: "@\(author): \(notice.commit.messageHeadline)", url: pr.url, committed: true))
+                    await post(Delivery(event: .committed, repository: pr.repository.nameWithOwner, id: "commit-" + notice.id, subtitle: "New commit · \(pr.repository.nameWithOwner) #\(pr.number)", body: "@\(author): \(notice.commit.messageHeadline)", url: pr.url))
                     commitsState.record(notice)
                     state.commits = commitsState
                     try store.save(state, login: account)

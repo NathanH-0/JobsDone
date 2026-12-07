@@ -96,6 +96,9 @@ final class NotificationSettingsController: NSWindowController {
         let group = FormGroup()
         for (event, title, detail) in [
             (NotificationEvent.opened, "PR opened", "“Work Work” when you open a PR, including drafts."),
+            (.ciFailed, "CI failed on your PR", "When a check fails on the current commit."),
+            (.changesRequested, "Changes requested on your PR", "When a reviewer submits a request for changes."),
+            (.mergeReady, "PR ready to merge", "When required checks pass and GitHub allows the merge."),
             (.merged, "PR merged", "“Job’s done” when your PR merges."),
             (.committed, "Commits by others on your PRs", "“Hmmm?” for commits by other authors, including bots."),
             (.commented, "Comments by others on your PRs", "“Get ’em!” for conversation, inline, and review comments."),
