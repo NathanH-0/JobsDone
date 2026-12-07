@@ -7,7 +7,7 @@ Use a unique pack ID with lowercase ASCII letters, digits, and hyphens. Keep the
 
 Add a `SoundPack` to `SoundPackRegistry.bundled` in `Sources/SoundPack.swift`.
 Set its directory to the matching folder in the app bundle, list its filenames
-in `sounds`, and map every `NotificationEvent` to a filename in `eventSounds`.
+in `sounds`, and map each supported `NotificationEvent` to a filename in `eventSounds`. A pack with a partial mapping must provide a fallback pack for the remaining events.
 Events can share a file, and packs can include sounds that no event selects.
 Peon's defaults are:
 
@@ -22,7 +22,9 @@ Peon's defaults are:
 | Issue opened | `SomethingNeedDoing.wav` |
 | Comment by another author | `GetEm.wav` |
 
-The pack also includes `ReadyToWork.wav` (“Ready to work!”) for future use.
+The Stronghold pack plays the Scribe’s `GreetingsSire.wav` for opened PRs and Richard the Lionheart’s `MoreImportantPlans.wav` for requested changes. CI failures play the Pig’s `WhatsHappeningToMe.wav`. Merged PRs play Saladin’s `AnotherHasFallen.wav`. Ready-to-merge PRs play `PlansWorkedPerfectly.wav`, commits by other authors play `AlreadyDispatched.wav`, comments play `NoNeedToPanic.wav`, and new issues play `MenApproach.wav`.
+
+The Peon pack also includes `ReadyToWork.wav` (“Ready to work!”) for future use.
 
 The mapping supplies defaults in code; per-event sound selection in Settings
 is future work. The Settings

@@ -28,3 +28,22 @@ The following bundled, unmodified clips are Warcraft III Orc Peon voice lines ow
 | `ReadyToWork.wav` | `PeonReady1.wav` | `c821c124004af55b1d1bc97261e4f4521e234b78748addd585b3f03711f64584` |
 | `NotThatKindOfOrc.wav` | `PeonAngry4.wav` | `39493727ee0dc6f134ee1c666c63240c6c9df77bceb8b529b549aa980d3849df` |
 | `WhatYouWant.wav` | `PeonWhat3.wav` | `4e8197030f01cbaef968ddb9566f19bfd68b3af622748238a3049d218bb64eed` |
+
+## Stronghold Crusader
+
+`Resources/SoundPacks/stronghold/GreetingsSire.wav` is the Scribe’s English greeting from Firefly Studios’ 2002 *Stronghold Crusader*. The source file is `fx/Speech/General_Startgame.wav` in the UK v1.1 demo (SHA-256 `6a89358b93c5d988661f86d223968fe8cb0165599f1debf6c148bea8cb1bcc21` for the original WAV). The bundled clip contains the first 1.20 seconds (“Greetings, sire”), with a 10 ms fade at the end. It is decoded to 16-bit PCM at the original 22,050 Hz mono sample rate. Firefly Studios owns the game recording. [Archived English demo](https://ftp.zx.net.nz/pub/archive/ftp.gamers.org/pub/mirrors/ftp.gamesdomain.co.uk/demos/Stronghold_Crusader_Demo_V1-1_UK.exe)
+
+`MoreImportantPlans.wav` is Richard the Lionheart’s recording from the same Firefly Studios demo, decoded from `fx/Speech/ri_noattack_02.wav` to 22,050 Hz mono PCM. The source WAV has SHA-256 `ccecd153e51623097d1ecc02cec8823a91a0f8f8babc223be20c0ad57b2441b3`. [Richard voice line index](https://github.com/openpeon-stronghold/richard#sounds)
+
+`WhatsHappeningToMe.wav` is the Pig’s “What’s happening to me?” from Firefly Studios’ *Stronghold Crusader*. The source MP3 (`pg_plead_04.mp3`, SHA-256 `ebfd7a085ede9c2c4ab5e74b4bef33696cf7688f570630be7a714ff1983cdec4`) was converted to 22,050 Hz mono PCM. [Pig voice pack](https://github.com/openpeon-stronghold/pig/tree/69bcff74191abd1e4f3cca3b8bc9f3f2143cc259)
+
+`AnotherHasFallen.wav` is Saladin’s fourth victory line from Firefly Studios’ *Stronghold Crusader*. The source MP3 (`sa_vict_04.mp3`, SHA-256 `54d313cf834c2460ce708f50e51ed210a3735b843b66873f43444432a9af9ea8`) was converted to 22,050 Hz mono PCM. [Saladin voice pack](https://github.com/openpeon-stronghold/saladin/tree/50e6ea03cddf5bd9616c33623f08400463e08a36)
+
+These additional Firefly Studios recordings were converted to 22,050 Hz mono PCM from the credited Stronghold character packs.
+
+| Bundled WAV | Source MP3 | Source SHA-256 |
+| --- | --- | --- |
+| `PlansWorkedPerfectly.wav` | [rt_vict_02.mp3](https://github.com/openpeon-stronghold/rat/blob/bfc7b88bcd6b3bfb7e94cfe75bff1b5b472210e9/sounds/rt_vict_02.mp3) | `3d8d97e72dc223c00a0ddd81277da9f0fc498c920f3ecbbe61285d3665ce9ea5` |
+| `AlreadyDispatched.wav` | [ri_sent_01.mp3](https://github.com/openpeon-stronghold/richard/blob/0cbe42850337ecabe1f14b2781f38f124fa90024/sounds/ri_sent_01.mp3) | `9414ad6c9c6913f38c40a4764f6e3a94a7a068948561a99736f9ddbef8406f31` |
+| `NoNeedToPanic.wav` | [rt_plead_04.mp3](https://github.com/openpeon-stronghold/rat/blob/bfc7b88bcd6b3bfb7e94cfe75bff1b5b472210e9/sounds/rt_plead_04.mp3) | `e0f559c60c638e601cb4d5153138da101f275bb981d1a24e4f89997994fd6bcb` |
+| `MenApproach.wav` | [wf_taunt_05.mp3](https://github.com/openpeon-stronghold/wolf/blob/1ec030bfed40d4b635a7f5f558216561905632a9/sounds/wf_taunt_05.mp3) | `3fda2ef1fa7c704c6755c04fadbdf56f60a532ec25239e56c28350695bf3be65` |

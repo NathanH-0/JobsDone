@@ -56,6 +56,48 @@ struct SoundPackTests {
         suite.removeObject(forKey: "soundPackID")
     }
 
+    @Test func strongholdRoutesItsSelectedCues() throws {
+        let packs = SoundPackRegistry.bundled
+        let stronghold = packs.pack(id: "stronghold")
+        #expect(stronghold.id == "stronghold")
+        let file = stronghold.fileURL(for: .opened)
+        #expect(file.lastPathComponent == "GreetingsSire.wav")
+        #expect(file.deletingLastPathComponent().lastPathComponent == "stronghold")
+        #expect(stronghold.notificationSoundName(for: .opened) == "stronghold-GreetingsSire.wav")
+        let source = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Resources/SoundPacks/stronghold/GreetingsSire.wav")
+        let clip = try #require(NSSound(contentsOf: source, byReference: false))
+        #expect(abs(clip.duration - 1.2) < 0.01)
+        let reviewFile = stronghold.fileURL(for: .changesRequested)
+        #expect(reviewFile == file.deletingLastPathComponent().appendingPathComponent("MoreImportantPlans.wav"))
+        #expect(stronghold.notificationSoundName(for: .changesRequested) == "stronghold-MoreImportantPlans.wav")
+        let reviewSource = source.deletingLastPathComponent().appendingPathComponent(reviewFile.lastPathComponent)
+        let reviewClip = try #require(NSSound(contentsOf: reviewSource, byReference: false))
+        #expect(reviewClip.duration > 4 && reviewClip.duration < 5)
+        let ciFile = stronghold.fileURL(for: .ciFailed)
+        #expect(ciFile == file.deletingLastPathComponent().appendingPathComponent("WhatsHappeningToMe.wav"))
+        #expect(stronghold.notificationSoundName(for: .ciFailed) == "stronghold-WhatsHappeningToMe.wav")
+        let ciSource = source.deletingLastPathComponent().appendingPathComponent(ciFile.lastPathComponent)
+        let ciClip = try #require(NSSound(contentsOf: ciSource, byReference: false))
+        #expect(ciClip.duration > 3 && ciClip.duration < 4)
+        let mergedFile = stronghold.fileURL(for: .merged)
+        #expect(mergedFile == file.deletingLastPathComponent().appendingPathComponent("AnotherHasFallen.wav"))
+        #expect(stronghold.notificationSoundName(for: .merged) == "stronghold-AnotherHasFallen.wav")
+        let mergedSource = source.deletingLastPathComponent().appendingPathComponent(mergedFile.lastPathComponent)
+        let mergedClip = try #require(NSSound(contentsOf: mergedSource, byReference: false))
+        #expect(mergedClip.duration > 4 && mergedClip.duration < 5)
+        let remaining: [NotificationEvent: String] = [.mergeReady: "PlansWorkedPerfectly.wav", .committed: "AlreadyDispatched.wav",
+                                                       .commented: "NoNeedToPanic.wav", .issueOpened: "MenApproach.wav"]
+        #expect(Set(stronghold.eventSounds.values).count == NotificationEvent.allCases.count)
+        for (event, name) in remaining {
+            #expect(stronghold.fileURL(for: event) == file.deletingLastPathComponent().appendingPathComponent(name))
+            #expect(stronghold.notificationSoundName(for: event) == "stronghold-" + name)
+            let wav = source.deletingLastPathComponent().appendingPathComponent(name)
+            let sound = try #require(NSSound(contentsOf: wav, byReference: false))
+            #expect(sound.duration > 0 && sound.duration < 30)
+        }
+    }
+
     @Test func bundledFilesArePlayableAndShort() throws {
         let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Resources/SoundPacks/peon")
