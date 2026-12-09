@@ -12,7 +12,7 @@ New PRs include drafts. Existing PRs stay quiet when monitoring first starts;
 after that, missed events catch up when the app runs again. Event links
 remain in the menu after a notification disappears.
 
-**PR ready to merge** alerts you when GitHub allows an open, non-draft PR to merge and its required CI checks are satisfied. PRs already ready on the first check stay quiet. A new head commit can trigger another alert when it qualifies. Click the notification to open the PR.
+**PR ready to merge** alerts you when GitHub allows an open, non-draft PR to merge and its required CI checks are satisfied. PRs already ready on the first check stay quiet. A new head commit can trigger another alert when it qualifies. The same commit can alert again if JobsDone observes a blocking change, such as a request for changes, and the PR later becomes ready. Click the notification to open the PR.
 
 **CI failed on your PR** opens the PR’s checks when a check or commit status fails on its current head, including optional checks. Existing failures stay quiet on the first poll. Another failing commit, or a new failure after an observed recovery, can alert again.
 

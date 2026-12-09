@@ -634,15 +634,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         content.subtitle = subtitle
         content.body = body
         content.userInfo = ["url": url]
+        await deliver(content, event: soundEvent, id: id, url: url)
+    }
+
+    private func deliver(_ content: sending UNMutableNotificationContent, event: NotificationEvent, id: String, url: String) async {
         if usesPeonToasts {
             content.interruptionLevel = .passive
             if notificationState == .ready {
-                let preview = ToastPreview(subtitle: subtitle, body: body, previewsEnabled: toastPreviewsEnabled)
-                peonToasts.show(id: id, title: content.title, subtitle: preview.subtitle, body: preview.body, duration: preferences.notificationDuration, issueOpened: soundEvent == .issueOpened) { [weak self] in self?.open(url) }
+                let preview = ToastPreview(subtitle: content.subtitle, body: content.body, previewsEnabled: toastPreviewsEnabled)
+                peonToasts.show(id: id, title: content.title, subtitle: preview.subtitle, body: preview.body, duration: preferences.notificationDuration, issueOpened: event == .issueOpened) { [weak self] in self?.open(url) }
             }
         }
-        if !usesPeonToasts && soundEnabled && systemSoundAllowed && nativeSoundTypes.insert(soundEvent.rawValue).inserted {
-            content.sound = UNNotificationSound(named: UNNotificationSoundName(rawValue: preferences.soundPack.notificationSoundName(for: soundEvent)))
+        if !usesPeonToasts && soundEnabled && systemSoundAllowed && nativeSoundTypes.insert(event.rawValue).inserted {
+            content.sound = UNNotificationSound(named: UNNotificationSoundName(rawValue: preferences.soundPack.notificationSoundName(for: event)))
         }
         let portrait = try? NotificationPortrait.attachment()
         if let portrait { content.attachments = [portrait.0] }

@@ -9,7 +9,11 @@ struct HeadCommits: Codable, Equatable {
         let checkRunCountsByState: [Count]?
         let statusContextCountsByState: [Count]?
     }
-    struct Count: Codable, Equatable { let state: String; let count: Int }
+    struct Count: Codable, Equatable {
+        let state: String
+        let total: Int
+        enum CodingKeys: String, CodingKey { case state, total = "count" }
+    }
 }
 
 extension MergeCandidate {
@@ -18,7 +22,7 @@ extension MergeCandidate {
               let counts = head.statusCheckRollup?.contexts else { return nil }
         let failures = ["FAILURE", "TIMED_OUT", "STARTUP_FAILURE", "ERROR"]
         let states = (counts.checkRunCountsByState ?? []) + (counts.statusContextCountsByState ?? [])
-        if states.contains(where: { $0.count > 0 && failures.contains($0.state) }) { return true }
+        if states.contains(where: { $0.total > 0 && failures.contains($0.state) }) { return true }
         guard counts.checkRunCountsByState != nil, counts.statusContextCountsByState != nil else { return nil }
         return false
     }

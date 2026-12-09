@@ -27,6 +27,20 @@ struct MergeReadyState: Codable {
     var recent: [ObservedPR] = []
 }
 
+enum MergeReadiness {
+    case ready, blocked, unknown
+}
+
+private func mergeGate(state: String, draft: Bool, review: String?, status: String) -> MergeReadiness? {
+    guard state == "OPEN", !draft, review != "REVIEW_REQUIRED", review != "CHANGES_REQUESTED" else { return .blocked }
+    switch status {
+    case "CLEAN", "HAS_HOOKS": return .ready
+    case "BEHIND", "BLOCKED", "DIRTY", "DRAFT": return .blocked
+    case "UNSTABLE": return nil // Required and optional checks need to be distinguished.
+    default: return .unknown
+    }
+}
+
 extension GitHub {
     static func openPRs(login: String, request: ([String]) throws -> Data = GitHub.run) throws -> [MergeCandidate] {
         let fields = """
@@ -39,20 +53,10 @@ extension GitHub {
             search: "is:pr is:open author:\(login) sort:created-asc", request: request)
     }
 
-    static func readyPRs(in candidates: [MergeCandidate], request: ([String]) throws -> Data = GitHub.run) throws -> [MergeCandidate] {
-        try candidates.filter { pr in
-            guard pr.state == "OPEN", !pr.isDraft, pr.reviewDecision != "REVIEW_REQUIRED",
-                  pr.reviewDecision != "CHANGES_REQUESTED" else { return false }
-            switch pr.mergeStateStatus {
-            case "CLEAN", "HAS_HOOKS": return true
-            // Optional checks can leave an otherwise mergeable PR unstable.
-            case "UNSTABLE": return try requiredChecksPassed(pr, request: request)
-            default: return false
-            }
+    static func readiness(of pr: MergeCandidate, request: ([String]) throws -> Data = GitHub.run) throws -> MergeReadiness {
+        if let gate = mergeGate(state: pr.state, draft: pr.isDraft, review: pr.reviewDecision, status: pr.mergeStateStatus) {
+            return gate
         }
-    }
-
-    private static func requiredChecksPassed(_ pr: MergeCandidate, request: ([String]) throws -> Data) throws -> Bool {
         let query = """
         query($id: ID!, $cursor: String) {
           node(id: $id) { ... on PullRequest {
@@ -79,13 +83,14 @@ extension GitHub {
             guard response.errors == nil, let node = response.data?.node else {
                 throw MonitorError(message: "GitHub returned incomplete required checks. Will retry.")
             }
-            guard node.headRefOid == pr.headRefOid, node.state == "OPEN", !node.isDraft,
-                  ["CLEAN", "HAS_HOOKS", "UNSTABLE"].contains(node.mergeStateStatus),
-                  node.reviewDecision != "CHANGES_REQUESTED", node.reviewDecision != "REVIEW_REQUIRED",
-                  let commit = node.commits.nodes.last?.commit, commit.oid == pr.headRefOid,
-                  let page = commit.statusCheckRollup?.contexts else { return false }
-            guard page.nodes.allSatisfy({ $0.passes }) else { return false }
-            if !page.pageInfo.hasNextPage { return true }
+            guard node.headRefOid == pr.headRefOid else { return .unknown }
+            if let gate = mergeGate(state: node.state, draft: node.isDraft, review: node.reviewDecision, status: node.mergeStateStatus) {
+                return gate
+            }
+            guard let commit = node.commits.nodes.last?.commit, commit.oid == pr.headRefOid,
+                  let page = commit.statusCheckRollup?.contexts else { return .unknown }
+            guard page.nodes.allSatisfy({ $0.passes }) else { return .blocked }
+            if !page.pageInfo.hasNextPage { return .ready }
             guard let next = page.pageInfo.endCursor, visited.insert(next).inserted else {
                 throw MonitorError(message: "GitHub required-check pagination failed. Will retry.")
             }
@@ -129,7 +134,6 @@ private struct CheckResponse: Decodable {
 extension PollingSession {
     func checkReady(state: inout AccountState, account: String, started: Date, failures: inout [String]) async throws -> Bool {
         guard !paused(), !Task.isCancelled else { return false }
-        let ready: [MergeCandidate]
         let open: [MergeCandidate]
         do { open = try await github.openPRs(account) }
         catch {
@@ -137,18 +141,30 @@ extension PollingSession {
             return true
         }
         guard try await checkFailures(open, state: &state, account: account, started: started) else { return false }
-        do { ready = try await github.readyPRs(open) }
-        catch {
-            failures.append("Merge readiness: " + error.localizedDescription)
-            return true
-        }
-        guard !paused(), !Task.isCancelled else { return false }
         let baseline = state.mergeReady == nil
         var snapshot = state.mergeReady ?? MergeReadyState()
+        let openIDs = Set(open.map(\.id))
+        snapshot.announcedHeads = snapshot.announcedHeads.filter { openIDs.contains($0.key) }
         var playedSound = false
-        for pr in ready where snapshot.announcedHeads[pr.id] != pr.headRefOid {
-            if !baseline {
-                guard !paused(), !Task.isCancelled else { return false }
+        for pr in open {
+            guard !paused(), !Task.isCancelled else { return false }
+            let readiness: MergeReadiness
+            do { readiness = try await github.readiness(pr) }
+            catch {
+                failures.append("Merge readiness (\(pr.repository.nameWithOwner) #\(pr.number)): " + error.localizedDescription)
+                if baseline { snapshot.announcedHeads[pr.id] = pr.headRefOid }
+                continue
+            }
+            guard !paused(), !Task.isCancelled else { return false }
+            switch readiness {
+            case .unknown: continue
+            case .blocked:
+                guard snapshot.announcedHeads.removeValue(forKey: pr.id) != nil else { continue }
+                state.mergeReady = snapshot
+                try store.save(state, login: account)
+            case .ready:
+                let previous = snapshot.announcedHeads.updateValue(pr.headRefOid, forKey: pr.id)
+                guard !baseline, previous != pr.headRefOid else { continue }
                 let repository = pr.repository.nameWithOwner
                 if !playedSound { playedSound = await playSound(.mergeReady, repository) }
                 guard !paused(), !Task.isCancelled else { return false }
@@ -156,9 +172,6 @@ extension PollingSession {
                                     subtitle: "\(repository) #\(pr.number)", body: pr.title, url: pr.url))
                 snapshot.recent.insert(ObservedPR(pr: pr, observedAt: started), at: 0)
                 snapshot.recent = Array(snapshot.recent.prefix(10))
-            }
-            snapshot.announcedHeads[pr.id] = pr.headRefOid
-            if !baseline {
                 state.mergeReady = snapshot
                 try store.save(state, login: account)
                 recentReady = snapshot.recent

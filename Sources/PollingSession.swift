@@ -9,7 +9,7 @@ struct GitHubResponses {
     var commits: @MainActor (CommitPR) async throws -> [PRCommit]
 
     var openPRs: @MainActor (String) async throws -> [MergeCandidate] = { _ in [] }
-    var readyPRs: @MainActor ([MergeCandidate]) async throws -> [MergeCandidate] = { try GitHub.readyPRs(in: $0) }
+    var readiness: @MainActor (MergeCandidate) async throws -> MergeReadiness = { try GitHub.readiness(of: $0) }
     var commentCandidates: @MainActor (String, Date) async throws -> [CommentCandidate] = { _, _ in [] }
     var comments: @MainActor (CommentCandidate, Date) async throws -> [CommentNotice] = { _, _ in [] }
     var issues: @MainActor (String, Date) async throws -> [OpenedIssue]
@@ -21,7 +21,7 @@ struct GitHubResponses {
         candidates: { login, since, baseline in try await Task.detached { try GitHub.commitCandidates(login: login, since: since, baselineSince: baseline) }.value },
         commits: { pr in try await Task.detached { try GitHub.commits(on: pr) }.value },
         openPRs: { login in try await Task.detached { try GitHub.openPRs(login: login) }.value },
-        readyPRs: { prs in try await Task.detached { try GitHub.readyPRs(in: prs) }.value },
+        readiness: { pr in try await Task.detached { try GitHub.readiness(of: pr) }.value },
         commentCandidates: { login, since in try await Task.detached { try GitHub.commentCandidates(login: login, since: since) }.value },
         comments: { candidate, since in try await Task.detached { try GitHub.comments(on: candidate, since: since) }.value },
         issues: { login, since in try await Task.detached { try GitHub.issues(login: login, since: since) }.value })
