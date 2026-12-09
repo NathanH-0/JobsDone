@@ -69,11 +69,11 @@ struct SoundPackTests {
         let clip = try #require(NSSound(contentsOf: source, byReference: false))
         #expect(abs(clip.duration - 1.2) < 0.01)
         let reviewFile = stronghold.fileURL(for: .changesRequested)
-        #expect(reviewFile == file.deletingLastPathComponent().appendingPathComponent("MoreImportantPlans.wav"))
-        #expect(stronghold.notificationSoundName(for: .changesRequested) == "stronghold-MoreImportantPlans.wav")
+        #expect(reviewFile == file.deletingLastPathComponent().appendingPathComponent("WoodNeeded.wav"))
+        #expect(stronghold.notificationSoundName(for: .changesRequested) == "stronghold-WoodNeeded.wav")
         let reviewSource = source.deletingLastPathComponent().appendingPathComponent(reviewFile.lastPathComponent)
         let reviewClip = try #require(NSSound(contentsOf: reviewSource, byReference: false))
-        #expect(reviewClip.duration > 4 && reviewClip.duration < 5)
+        #expect(abs(reviewClip.duration - 0.81) < 0.02)
         let ciFile = stronghold.fileURL(for: .ciFailed)
         #expect(ciFile == file.deletingLastPathComponent().appendingPathComponent("BuildingsAreOnFire.wav"))
         #expect(stronghold.notificationSoundName(for: .ciFailed) == "stronghold-BuildingsAreOnFire.wav")
@@ -81,12 +81,12 @@ struct SoundPackTests {
         let ciClip = try #require(NSSound(contentsOf: ciSource, byReference: false))
         #expect(abs(ciClip.duration - 2.68) < 0.02)
         let mergedFile = stronghold.fileURL(for: .merged)
-        #expect(mergedFile == file.deletingLastPathComponent().appendingPathComponent("AnotherHasFallen.wav"))
-        #expect(stronghold.notificationSoundName(for: .merged) == "stronghold-AnotherHasFallen.wav")
+        #expect(mergedFile == file.deletingLastPathComponent().appendingPathComponent("GreatestLord.wav"))
+        #expect(stronghold.notificationSoundName(for: .merged) == "stronghold-GreatestLord.wav")
         let mergedSource = source.deletingLastPathComponent().appendingPathComponent(mergedFile.lastPathComponent)
         let mergedClip = try #require(NSSound(contentsOf: mergedSource, byReference: false))
-        #expect(mergedClip.duration > 4 && mergedClip.duration < 5)
-        let remaining: [NotificationEvent: String] = [.mergeReady: "PlansWorkedPerfectly.wav", .committed: "AlreadyDispatched.wav",
+        #expect(abs(mergedClip.duration - 3.90) < 0.02)
+        let remaining: [NotificationEvent: String] = [.mergeReady: "Excellent.wav", .committed: "AlreadyDispatched.wav",
                                                        .commented: "NoNeedToPanic.wav", .issueOpened: "MenApproach.wav"]
         #expect(Set(stronghold.eventSounds.values).count == NotificationEvent.allCases.count)
         for (event, name) in remaining {

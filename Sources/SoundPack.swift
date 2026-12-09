@@ -65,11 +65,11 @@ struct SoundPackRegistry {
                                 .ciFailed: "NotThatKindOfOrc.wav", .changesRequested: "WhatYouWant.wav"])
         let stronghold = SoundPack(id: "stronghold", name: "Stronghold", directory: Bundle.main.bundleURL
             .appendingPathComponent("Contents/Resources/SoundPacks/stronghold", isDirectory: true),
-            sounds: ["GreetingsSire.wav", "MoreImportantPlans.wav", "BuildingsAreOnFire.wav", "AnotherHasFallen.wav",
-                     "PlansWorkedPerfectly.wav", "AlreadyDispatched.wav", "NoNeedToPanic.wav", "MenApproach.wav"],
-            eventSounds: [.opened: "GreetingsSire.wav", .changesRequested: "MoreImportantPlans.wav",
-                          .ciFailed: "BuildingsAreOnFire.wav", .merged: "AnotherHasFallen.wav",
-                          .mergeReady: "PlansWorkedPerfectly.wav", .committed: "AlreadyDispatched.wav",
+            sounds: ["GreetingsSire.wav", "WoodNeeded.wav", "BuildingsAreOnFire.wav", "GreatestLord.wav",
+                     "Excellent.wav", "AlreadyDispatched.wav", "NoNeedToPanic.wav", "MenApproach.wav"],
+            eventSounds: [.opened: "GreetingsSire.wav", .changesRequested: "WoodNeeded.wav",
+                          .ciFailed: "BuildingsAreOnFire.wav", .merged: "GreatestLord.wav",
+                          .mergeReady: "Excellent.wav", .committed: "AlreadyDispatched.wav",
                           .commented: "NoNeedToPanic.wav", .issueOpened: "MenApproach.wav"])
         return SoundPackRegistry(packs: [peon, stronghold], defaultID: peon.id)
     }()

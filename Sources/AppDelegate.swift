@@ -297,14 +297,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         tests.addItem(MenuStyle.sectionHeader(soundEnabled && systemSoundAllowed ? "Plays the sound and shows a notification" : "Sound is off — shows a notification only"))
         for kind in ActivityKind.allCases {
             let title: String = switch (preferences.soundPack.id, kind) {
-            case ("stronghold", .merged): "Merged PR — “Another has fallen before me”"
-            case ("stronghold", .mergeReady): "Ready to Merge — “My plans worked perfectly”"
+            case ("stronghold", .merged): "Merged PR — “You are the greatest lord”"
+            case ("stronghold", .mergeReady): "Ready to Merge — “Excellent”"
             case ("stronghold", .commit): "Commit by Others — “Already dispatched”"
             case ("stronghold", .comment): "Comment by Others — “No need to panic, Ratty”"
             case ("stronghold", .issue): "New Issue — “Men approach”"
             case ("stronghold", .opened): "Opened PR — “Greetings, sire”"
             case ("stronghold", .ciFailed): "CI Failed — “Buildings are on fire”"
-            case ("stronghold", .changesRequested): "Changes Requested — “More important plans”"
+            case ("stronghold", .changesRequested): "Changes Requested — “Wood needed”"
             default: kind.testTitle
             }
             let entry = row(title, #selector(runTest(_:)), in: tests)

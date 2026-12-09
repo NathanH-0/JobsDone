@@ -22,7 +22,7 @@ Peon's defaults are:
 | Issue opened | `SomethingNeedDoing.wav` |
 | Comment by another author | `GetEm.wav` |
 
-The Stronghold pack plays the Scribe’s `GreetingsSire.wav` for opened PRs and Richard the Lionheart’s `MoreImportantPlans.wav` for requested changes. CI failures play the Scribe’s `BuildingsAreOnFire.wav`. Merged PRs play Saladin’s `AnotherHasFallen.wav`. Ready-to-merge PRs play `PlansWorkedPerfectly.wav`, commits by other authors play `AlreadyDispatched.wav`, comments play `NoNeedToPanic.wav`, and new issues play `MenApproach.wav`.
+The Stronghold pack plays the Scribe’s `GreetingsSire.wav` for opened PRs and `WoodNeeded.wav` for requested changes. CI failures play the Scribe’s `BuildingsAreOnFire.wav`. Merged PRs play `GreatestLord.wav`. Ready-to-merge PRs play `Excellent.wav`, commits by other authors play `AlreadyDispatched.wav`, comments play `NoNeedToPanic.wav`, and new issues play `MenApproach.wav`.
 
 The Peon pack also includes `ReadyToWork.wav` (“Ready to work!”) for future use.
 
