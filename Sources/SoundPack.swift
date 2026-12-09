@@ -66,11 +66,11 @@ struct SoundPackRegistry {
         let stronghold = SoundPack(id: "stronghold", name: "Stronghold", directory: Bundle.main.bundleURL
             .appendingPathComponent("Contents/Resources/SoundPacks/stronghold", isDirectory: true),
             sounds: ["GreetingsSire.wav", "WoodNeeded.wav", "BuildingsAreOnFire.wav", "GreatestLord.wav",
-                     "Excellent.wav", "AlreadyDispatched.wav", "NoNeedToPanic.wav", "MenApproach.wav"],
+                     "Excellent.wav", "ItsARout.wav", "ConstructingSiegeEquipment.wav", "OnceMoreUntoTheBreach.wav"],
             eventSounds: [.opened: "GreetingsSire.wav", .changesRequested: "WoodNeeded.wav",
                           .ciFailed: "BuildingsAreOnFire.wav", .merged: "GreatestLord.wav",
-                          .mergeReady: "Excellent.wav", .committed: "AlreadyDispatched.wav",
-                          .commented: "NoNeedToPanic.wav", .issueOpened: "MenApproach.wav"])
+                          .mergeReady: "Excellent.wav", .committed: "ItsARout.wav",
+                          .commented: "ConstructingSiegeEquipment.wav", .issueOpened: "OnceMoreUntoTheBreach.wav"])
         return SoundPackRegistry(packs: [peon, stronghold], defaultID: peon.id)
     }()
 }

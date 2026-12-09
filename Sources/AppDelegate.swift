@@ -299,9 +299,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             let title: String = switch (preferences.soundPack.id, kind) {
             case ("stronghold", .merged): "Merged PR — “You are the greatest lord”"
             case ("stronghold", .mergeReady): "Ready to Merge — “Excellent”"
-            case ("stronghold", .commit): "Commit by Others — “Already dispatched”"
-            case ("stronghold", .comment): "Comment by Others — “No need to panic, Ratty”"
-            case ("stronghold", .issue): "New Issue — “Men approach”"
+            case ("stronghold", .commit): "Commit by Others — “It’s a rout”"
+            case ("stronghold", .comment): "Comment by Others — “Constructing siege equipment”"
+            case ("stronghold", .issue): "New Issue — “Once more unto the breach”"
             case ("stronghold", .opened): "Opened PR — “Greetings, sire”"
             case ("stronghold", .ciFailed): "CI Failed — “Buildings are on fire”"
             case ("stronghold", .changesRequested): "Changes Requested — “Wood needed”"

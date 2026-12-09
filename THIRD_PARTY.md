@@ -42,11 +42,6 @@ The following Firefly Studios recordings from the Crusader Sound Board were conv
 | `GreatestLord.wav` | [greatestlord.mp3](https://jayd.ml/soundboard/greatestlord.mp3) | `ce65441bd76fbc2d9cc8c5755ddc58ba1e95b0a4d584a3c18aeb6a9865e94841` |
 | `Excellent.wav` | [excellent.mp3](https://jayd.ml/soundboard/excellent.mp3) | `a174a7eb0102bd4dc997f0a7502aacbeac52c44931f1d120a76d1f53abd01409` |
 | `WoodNeeded.wav` | [wood_needed.mp3](https://jayd.ml/soundboard/wood_needed.mp3) | `e9193e81b9b07b3a22b654aca29b1a42e1eb24a1c4e4bcf6c8d036feaf6f1baa` |
-
-These additional Firefly Studios recordings were converted to 22,050 Hz mono PCM from the credited Stronghold character packs.
-
-| Bundled WAV | Source MP3 | Source SHA-256 |
-| --- | --- | --- |
-| `AlreadyDispatched.wav` | [ri_sent_01.mp3](https://github.com/openpeon-stronghold/richard/blob/0cbe42850337ecabe1f14b2781f38f124fa90024/sounds/ri_sent_01.mp3) | `9414ad6c9c6913f38c40a4764f6e3a94a7a068948561a99736f9ddbef8406f31` |
-| `NoNeedToPanic.wav` | [rt_plead_04.mp3](https://github.com/openpeon-stronghold/rat/blob/bfc7b88bcd6b3bfb7e94cfe75bff1b5b472210e9/sounds/rt_plead_04.mp3) | `e0f559c60c638e601cb4d5153138da101f275bb981d1a24e4f89997994fd6bcb` |
-| `MenApproach.wav` | [wf_taunt_05.mp3](https://github.com/openpeon-stronghold/wolf/blob/1ec030bfed40d4b635a7f5f558216561905632a9/sounds/wf_taunt_05.mp3) | `3fda2ef1fa7c704c6755c04fadbdf56f60a532ec25239e56c28350695bf3be65` |
+| `ItsARout.wav` | [itsaroute.mp3](https://jayd.ml/soundboard/itsaroute.mp3) | `141f4c0922a76f1b9566ebc456e19d0ceeb586cfe910fbfb7b75c2ed6381e814` |
+| `ConstructingSiegeEquipment.wav` | [constructingseigeequipment.mp3](https://jayd.ml/soundboard/constructingseigeequipment.mp3) | `38c6ba1537f028da79ebe25c4869c3d634a08e1f4a18b91b6a92fca7f2051d90` |
+| `OnceMoreUntoTheBreach.wav` | [oncemoreuntothebreach.mp3](https://jayd.ml/soundboard/oncemoreuntothebreach.mp3) | `7d9ce90013bf291d82631450101b5b56002f42ae705238aa8d3efe94dfe21089` |

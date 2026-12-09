@@ -41,7 +41,7 @@ New issues play “Something need doing?” and appear in **Recent Activity**.
 Existing issues stay silent on first launch or upgrade. Issues closed between
 checks are included. Saved issue IDs prevent repeat alerts after restart.
 
-In **Settings… → Sound pack**, choose **Stronghold** to hear the Scribe’s “Greetings, sire” when you open a PR and “Wood needed” when a reviewer requests changes. When CI fails, the Scribe warns that buildings are on fire. When your PR merges, you hear “You are the greatest lord.” “Excellent” signals merge readiness. The Rat announces new comments. Richard announces commits by other authors, and the Wolf announces new issues.
+In **Settings… → Sound pack**, choose **Stronghold** to hear the Scribe’s “Greetings, sire” when you open a PR and “Wood needed” when a reviewer requests changes. When CI fails, the Scribe warns that buildings are on fire. When your PR merges, you hear “You are the greatest lord.” “Excellent” signals merge readiness. New comments play “Constructing siege equipment,” commits by other authors play “It’s a rout,” and new issues play “Once more unto the breach.”
 
 ## Choose a notification style
 
