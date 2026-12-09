@@ -41,7 +41,7 @@ New issues play “Something need doing?” and appear in **Recent Activity**.
 Existing issues stay silent on first launch or upgrade. Issues closed between
 checks are included. Saved issue IDs prevent repeat alerts after restart.
 
-In **Settings… → Sound pack**, choose **Stronghold** to hear the Scribe’s “Greetings, sire” when you open a PR and Richard the Lionheart’s “More important plans” when a reviewer requests changes. When CI fails, the Pig asks “What’s happening to me?” When your PR merges, Saladin says “Another has fallen before me.” The Rat announces merge readiness and new comments. Richard announces commits by other authors, and the Wolf announces new issues.
+In **Settings… → Sound pack**, choose **Stronghold** to hear the Scribe’s “Greetings, sire” when you open a PR and Richard the Lionheart’s “More important plans” when a reviewer requests changes. When CI fails, the Scribe warns that buildings are on fire. When your PR merges, Saladin says “Another has fallen before me.” The Rat announces merge readiness and new comments. Richard announces commits by other authors, and the Wolf announces new issues.
 
 ## Choose a notification style
 

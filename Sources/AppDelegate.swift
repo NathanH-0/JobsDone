@@ -303,7 +303,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             case ("stronghold", .comment): "Comment by Others — “No need to panic, Ratty”"
             case ("stronghold", .issue): "New Issue — “Men approach”"
             case ("stronghold", .opened): "Opened PR — “Greetings, sire”"
-            case ("stronghold", .ciFailed): "CI Failed — “What’s happening to me?”"
+            case ("stronghold", .ciFailed): "CI Failed — “Buildings are on fire”"
             case ("stronghold", .changesRequested): "Changes Requested — “More important plans”"
             default: kind.testTitle
             }

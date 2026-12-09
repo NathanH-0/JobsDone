@@ -35,7 +35,7 @@ The following bundled, unmodified clips are Warcraft III Orc Peon voice lines ow
 
 `MoreImportantPlans.wav` is Richard the Lionheart’s recording from the same Firefly Studios demo, decoded from `fx/Speech/ri_noattack_02.wav` to 22,050 Hz mono PCM. The source WAV has SHA-256 `ccecd153e51623097d1ecc02cec8823a91a0f8f8babc223be20c0ad57b2441b3`. [Richard voice line index](https://github.com/openpeon-stronghold/richard#sounds)
 
-`WhatsHappeningToMe.wav` is the Pig’s “What’s happening to me?” from Firefly Studios’ *Stronghold Crusader*. The source MP3 (`pg_plead_04.mp3`, SHA-256 `ebfd7a085ede9c2c4ab5e74b4bef33696cf7688f570630be7a714ff1983cdec4`) was converted to 22,050 Hz mono PCM. [Pig voice pack](https://github.com/openpeon-stronghold/pig/tree/69bcff74191abd1e4f3cca3b8bc9f3f2143cc259)
+`BuildingsAreOnFire.wav` is the Scribe’s fire warning from Firefly Studios’ *Stronghold Crusader*. The [source MP3](https://jayd.ml/soundboard/buildingsonfire.mp3) (SHA-256 `a347f31e91673839fd76daf11b8a4d8767f04217bd7672d81def5d1b2ffb2111`) was converted to 22,050 Hz mono PCM.
 
 `AnotherHasFallen.wav` is Saladin’s fourth victory line from Firefly Studios’ *Stronghold Crusader*. The source MP3 (`sa_vict_04.mp3`, SHA-256 `54d313cf834c2460ce708f50e51ed210a3735b843b66873f43444432a9af9ea8`) was converted to 22,050 Hz mono PCM. [Saladin voice pack](https://github.com/openpeon-stronghold/saladin/tree/50e6ea03cddf5bd9616c33623f08400463e08a36)
 
