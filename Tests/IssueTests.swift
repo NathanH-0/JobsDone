@@ -4,6 +4,22 @@ import Testing
 import UserNotifications
 
 final class IssueTests {
+    @Test @MainActor func nativeNotificationActionsMatchDeliveredEvents() async {
+        var config = AppConfiguration.isolated(directory: FileManager.default.temporaryDirectory)
+        var requests: [UNNotificationRequest] = []
+        config.notificationOutput = { requests.append($0) }
+        let app = AppDelegate(configuration: config)
+        app.notificationState = .ready
+        app.preferences.nativeNotifications = true
+        let categories = AppDelegate.notificationCategories
+        for event in NotificationEvent.allCases {
+            await app.post(event: event, repository: "alice/repo", id: event.rawValue, subtitle: "", body: "", url: "")
+            let request = requests.first { $0.identifier == event.rawValue }
+            let category = categories.first { $0.identifier == request?.content.categoryIdentifier }
+            #expect(category?.actions.map(\.identifier) == [event == .issueOpened ? "OPEN_ISSUE" : "OPEN_PR"], "Action for \(event)")
+        }
+    }
+
     @Test @MainActor func testNativeIssueNotificationAndMute() async {
         var config = AppConfiguration.isolated(directory: FileManager.default.temporaryDirectory)
         var requests: [UNNotificationRequest] = []

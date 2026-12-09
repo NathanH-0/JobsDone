@@ -52,6 +52,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         super.init()
     }
 
+    static var notificationCategories: Set<UNNotificationCategory> {
+        let action = UNNotificationAction(identifier: "OPEN_PR", title: "Open Pull Request", options: .foreground)
+        let issueAction = UNNotificationAction(identifier: "OPEN_ISSUE", title: "Open Issue", options: .foreground)
+        let prCategories = ["COMMENT_PR", "COMMIT_PR", "MERGED_PR", "OPENED_PR", "READY_PR", "CI_FAILED_PR", "CHANGES_REQUESTED_PR"]
+        var categories = Set(prCategories.map { UNNotificationCategory(identifier: $0, actions: [action], intentIdentifiers: []) })
+        categories.insert(UNNotificationCategory(identifier: "OPENED_ISSUE", actions: [issueAction], intentIdentifiers: []))
+        return categories
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         if NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "local.JobsDone").count > 1 {
             NSApp.terminate(nil); return
@@ -71,9 +80,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         let center = UNUserNotificationCenter.current()
         center.delegate = self
         center.removeDeliveredNotifications(withIdentifiers: ["jobsdone-test", "jobsdone-test-current"])
-        let action = UNNotificationAction(identifier: "OPEN_PR", title: "Open Pull Request", options: .foreground)
-        let issueAction = UNNotificationAction(identifier: "OPEN_ISSUE", title: "Open Issue", options: .foreground)
-        center.setNotificationCategories([UNNotificationCategory(identifier: "COMMENT_PR", actions: [action], intentIdentifiers: []), UNNotificationCategory(identifier: "OPENED_ISSUE", actions: [issueAction], intentIdentifiers: []), UNNotificationCategory(identifier: "COMMIT_PR", actions: [action], intentIdentifiers: []), UNNotificationCategory(identifier: "MERGED_PR", actions: [action], intentIdentifiers: []), UNNotificationCategory(identifier: "OPENED_PR", actions: [action], intentIdentifiers: [])])
+        center.setNotificationCategories(Self.notificationCategories)
         center.requestAuthorization(options: [.alert, .sound]) { [weak self] _, _ in
             Task { @MainActor in self?.updatePermission() }
         }
