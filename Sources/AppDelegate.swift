@@ -305,6 +305,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         for kind in ActivityKind.allCases {
             let title: String = switch (preferences.soundPack.id, kind) {
             case ("stronghold", .merged): "Merged PR — “You are the greatest lord”"
+            case ("stronghold", .reviewRequested): "Your Review Requested — “Feel the power”"
             case ("stronghold", .mergeReady): "Ready to Merge — “Excellent”"
             case ("stronghold", .commit): "Commit by Others — “It’s a rout”"
             case ("stronghold", .comment): "Comment by Others — “Constructing siege equipment”"

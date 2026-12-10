@@ -25,7 +25,7 @@ Peon's defaults are:
 
 The Stronghold pack plays the Scribe’s `GreetingsSire.wav` for opened PRs and `WoodNeeded.wav` for requested changes. CI failures play the Scribe’s `BuildingsAreOnFire.wav`. Merged PRs play `GreatestLord.wav`. Ready-to-merge PRs play `Excellent.wav`, commits by other authors play `ItsARout.wav`, comments play `ConstructingSiegeEquipment.wav`, and new issues play `OnceMoreUntoTheBreach.wav`.
 
-Direct review requests use the Peon “Ready to work!” cue in both packs.
+Direct review requests play “Feel the power” in Stronghold and “Ready to work!” in Peon.
 
 The mapping supplies defaults in code; per-event sound selection in Settings
 is future work. The Settings

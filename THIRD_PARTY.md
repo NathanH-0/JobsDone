@@ -45,3 +45,4 @@ The following Firefly Studios recordings from the Crusader Sound Board were conv
 | `ItsARout.wav` | [itsaroute.mp3](https://jayd.ml/soundboard/itsaroute.mp3) | `141f4c0922a76f1b9566ebc456e19d0ceeb586cfe910fbfb7b75c2ed6381e814` |
 | `ConstructingSiegeEquipment.wav` | [constructingseigeequipment.mp3](https://jayd.ml/soundboard/constructingseigeequipment.mp3) | `38c6ba1537f028da79ebe25c4869c3d634a08e1f4a18b91b6a92fca7f2051d90` |
 | `OnceMoreUntoTheBreach.wav` | [oncemoreuntothebreach.mp3](https://jayd.ml/soundboard/oncemoreuntothebreach.mp3) | `7d9ce90013bf291d82631450101b5b56002f42ae705238aa8d3efe94dfe21089` |
+| `FeelThePower.wav` | [feelthepower.mp3](https://jayd.ml/soundboard/feelthepower.mp3) | `0bd82343d44b1f3f8d44a78a3d8623fa8a080e179a19b3fea226ee9e27d218c1` |
