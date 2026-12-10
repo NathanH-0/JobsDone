@@ -8,8 +8,9 @@ struct GitHubResponses {
     var candidates: @MainActor (String, Date?, Date) async throws -> [CommitPR]
     var commits: @MainActor (CommitPR) async throws -> [PRCommit]
 
+    var requestedReviews: @MainActor (String) async throws -> [RequestedReview] = { _ in [] }
     var openPRs: @MainActor (String) async throws -> [MergeCandidate] = { _ in [] }
-    var readyPRs: @MainActor ([MergeCandidate]) async throws -> [MergeCandidate] = { try GitHub.readyPRs(in: $0) }
+    var readiness: @MainActor (MergeCandidate) async throws -> MergeReadiness = { try GitHub.readiness(of: $0) }
     var commentCandidates: @MainActor (String, Date) async throws -> [CommentCandidate] = { _, _ in [] }
     var comments: @MainActor (CommentCandidate, Date) async throws -> [CommentNotice] = { _, _ in [] }
     var issues: @MainActor (String, Date) async throws -> [OpenedIssue]
@@ -20,8 +21,9 @@ struct GitHubResponses {
         opened: { login, since in try await Task.detached { try GitHub.opened(login: login, since: since) }.value },
         candidates: { login, since, baseline in try await Task.detached { try GitHub.commitCandidates(login: login, since: since, baselineSince: baseline) }.value },
         commits: { pr in try await Task.detached { try GitHub.commits(on: pr) }.value },
+        requestedReviews: { login in try await Task.detached { try GitHub.requestedReviews(login: login) }.value },
         openPRs: { login in try await Task.detached { try GitHub.openPRs(login: login) }.value },
-        readyPRs: { prs in try await Task.detached { try GitHub.readyPRs(in: prs) }.value },
+        readiness: { pr in try await Task.detached { try GitHub.readiness(of: pr) }.value },
         commentCandidates: { login, since in try await Task.detached { try GitHub.commentCandidates(login: login, since: since) }.value },
         comments: { candidate, since in try await Task.detached { try GitHub.comments(on: candidate, since: since) }.value },
         issues: { login, since in try await Task.detached { try GitHub.issues(login: login, since: since) }.value })
@@ -52,6 +54,7 @@ final class PollingSession {
     var recentCommits: [CommitNotice] = []
     var recentFailures: [ObservedPR] = []
     var recentRequests: [CommentNotice] = []
+    var recentAssignments: [ReviewAssignment] = []
     var recentReady: [ObservedPR] = []
     var recentComments: [CommentNotice] = []
     var lastCheck: Date?
@@ -72,12 +75,13 @@ final class PollingSession {
             let started = now()
             let account = try await github.login()
             guard !paused(), !Task.isCancelled else { return }
-            if login != account { recent = []; recentIssues = []; recentOpened = []; recentCommits = []; recentComments = []; recentReady = []; recentFailures = []; recentRequests = [] }
+            if login != account { recent = []; recentIssues = []; recentOpened = []; recentCommits = []; recentComments = []; recentReady = []; recentFailures = []; recentRequests = []; recentAssignments = [] }
             login = account
             var state = try store.load(login: account, now: started)
             try store.save(state, login: account)
             recentFailures = state.ciFailures?.recent ?? []
             recentRequests = state.comments?.recentRequests ?? []
+            recentAssignments = state.reviewAssignments?.recent ?? []
             recentReady = state.mergeReady?.recent ?? []
             recentIssues = state.issues?.recent ?? []
             recent = state.recent
@@ -114,6 +118,7 @@ final class PollingSession {
                                          failures: &failures) else { return }
             guard try await checkComments(state: &state, account: account, started: started, failures: &failures) else { return }
             guard try await checkReady(state: &state, account: account, started: started, failures: &failures) else { return }
+            guard try await checkRequestedReviews(state: &state, account: account, started: started, failures: &failures) else { return }
             lastCheck = now()
             monitorError = failures.isEmpty ? nil : failures.joined(separator: "\n\n")
         } catch { monitorError = error.localizedDescription }

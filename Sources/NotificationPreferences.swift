@@ -1,7 +1,7 @@
 import Foundation
 
 enum NotificationEvent: String, CaseIterable {
-    case opened, merged, committed, issueOpened, commented, mergeReady, ciFailed, changesRequested
+    case opened, merged, committed, issueOpened, commented, mergeReady, ciFailed, changesRequested, reviewRequested
 }
 
 /// Installation-wide preferences; account checkpoints remain in StateStore.

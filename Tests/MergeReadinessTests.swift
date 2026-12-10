@@ -3,9 +3,9 @@ import Foundation
 import Testing
 
 struct MergeReadinessTests {
-    private func candidate(status: String = "CLEAN", head: String = "abc", draft: Bool = false,
+    private func candidate(id: String = "pr", status: String = "CLEAN", head: String = "abc", draft: Bool = false,
                            review: String? = nil, state: String = "OPEN") -> MergeCandidate {
-        MergeCandidate(id: "pr", title: "Feature", url: "https://github.com/o/r/pull/3", number: 3,
+        MergeCandidate(id: id, title: "Feature", url: "https://github.com/o/r/pull/3", number: 3,
                        repository: .init(nameWithOwner: "o/r"), headRefOid: head, state: state,
                        isDraft: draft, mergeStateStatus: status, reviewDecision: review)
     }
@@ -25,7 +25,7 @@ struct MergeReadinessTests {
             #expect(args.contains("q=is:pr is:open author:alice sort:created-asc"))
             return page
         }
-        let ready = try GitHub.readyPRs(in: open)
+        let ready = try open.filter { try GitHub.readiness(of: $0) == .ready }
         #expect(ready.map(\.mergeStateStatus) == ["CLEAN", "HAS_HOOKS"])
     }
 
@@ -37,7 +37,7 @@ struct MergeReadinessTests {
             (["state": "PENDING"], false), (["state": "SUCCESS"], true)
         ] {
             let open = try GitHub.openPRs(login: "alice") { _ in page }
-            let ready = try GitHub.readyPRs(in: open) { args in
+            let ready = try GitHub.readiness(of: #require(open.first)) { args in
                 #expect(args.contains("id=pr"))
                 let last = args.contains("cursor=next")
                 var context = last ? check : ["state": "FAILURE"]
@@ -48,7 +48,7 @@ struct MergeReadinessTests {
                                           "headRefOid": "abc", "commits": ["nodes": [["commit": commit]]]]
                 return try JSONSerialization.data(withJSONObject: ["data": ["node": node]])
             }
-            #expect((ready.count == 1) == passes)
+            #expect((ready == .ready) == passes)
         }
     }
 
@@ -62,7 +62,7 @@ struct MergeReadinessTests {
                                      openPRs: { _ in control.ready }, issues: { _, _ in [] })
         func poll(_ state: String, head: String = "abc", checked: String? = nil, legacy: Bool = false) async throws {
             var pr = candidate(status: "BLOCKED", head: head)
-            let counts: [HeadCommits.Count] = [.init(state: state, count: 1), .init(state: "FAILURE", count: 0)]
+            let counts: [HeadCommits.Count] = [.init(state: state, total: 1), .init(state: "FAILURE", total: 0)]
             let contexts = HeadCommits.Counts(checkRunCountsByState: legacy ? [] : counts, statusContextCountsByState: legacy ? counts : [])
             pr.commits = .init(nodes: [.init(commit: .init(oid: checked ?? head, statusCheckRollup: .init(contexts: contexts)))])
             let data = try searchPage([pr])
@@ -90,6 +90,38 @@ struct MergeReadinessTests {
         #expect(control.posts.map(\.event) == [.ciFailed, .ciFailed, .ciFailed])
         #expect(control.posts.last?.url == candidate().url + "/checks")
         #expect(try store.load(login: "alice", now: Date()).ciFailures?.recent.count == 3)
+    }
+
+    @MainActor @Test func readinessTransitionsSurviveLookupFailuresAndRestarts() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = StateStore(directory: directory)
+        let control = ReadyPollControl()
+        let github = GitHubResponses(login: { "alice" }, merged: { _, _ in [] }, opened: { _, _ in [] },
+                                     candidates: { _, _, _ in [] }, commits: { _ in [] },
+                                     openPRs: { _ in control.ready }, readiness: { pr in
+            try GitHub.readiness(of: pr) { _ in throw MonitorError(message: "Lookup failed") }
+        }, issues: { _, _ in [] })
+        func poll(_ prs: [MergeCandidate]) async -> String? {
+            control.ready = prs
+            let session = PollingSession(github: github, store: store, paused: { false }, prepareDelivery: {},
+                                         playSound: { _, _ in false }, post: { control.posts.append($0) })
+            await session.run()
+            return session.monitorError
+        }
+        let first = candidate()
+        let second = candidate(id: "other")
+        #expect(await poll([first]) == nil)
+        #expect(await poll([candidate(status: "UNSTABLE"), second]) != nil)
+        #expect(control.posts.map(\.id) == [second.noticeID])
+        #expect(await poll([candidate(status: "UNKNOWN"), second]) == nil)
+        #expect(await poll([first, second]) == nil)
+        #expect(control.posts.map(\.id) == [second.noticeID])
+        #expect(await poll([candidate(review: "CHANGES_REQUESTED"), second]) == nil)
+        #expect(await poll([candidate(status: "UNSTABLE"), second]) != nil)
+        #expect(await poll([first, second]) == nil)
+        #expect(await poll([first, second]) == nil)
+        #expect(control.posts.map(\.id) == [second.noticeID, first.noticeID])
     }
 
     @MainActor @Test func pollingBaselinesRetriesAndPersistsReadyHeads() async throws {

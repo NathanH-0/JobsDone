@@ -98,6 +98,7 @@ final class NotificationSettingsController: NSWindowController {
             (NotificationEvent.opened, "PR opened", "When you open a PR, including drafts."),
             (.ciFailed, "CI failed on your PR", "When a check fails on the current commit."),
             (.changesRequested, "Changes requested on your PR", "When a reviewer submits a request for changes."),
+            (.reviewRequested, "Your review requested", "When you are personally requested as a PR reviewer."),
             (.mergeReady, "PR ready to merge", "When required checks pass and GitHub allows the merge."),
             (.merged, "PR merged", "“Job’s done” when your PR merges."),
             (.committed, "Commits by others on your PRs", "“Hmmm?” for commits by other authors, including bots."),

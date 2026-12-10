@@ -62,7 +62,7 @@ struct SoundPackRegistry {
                            "NotThatKindOfOrc.wav", "WhatYouWant.wav"],
                   eventSounds: [.opened: "WorkWork.wav", .merged: "JobsDone.wav",
                                 .committed: "Hmmm.wav", .issueOpened: "SomethingNeedDoing.wav", .commented: "GetEm.wav", .mergeReady: "OkieDokie.wav",
-                                .ciFailed: "NotThatKindOfOrc.wav", .changesRequested: "WhatYouWant.wav"])
+                                .ciFailed: "NotThatKindOfOrc.wav", .changesRequested: "WhatYouWant.wav", .reviewRequested: "ReadyToWork.wav"])
         let stronghold = SoundPack(id: "stronghold", name: "Stronghold", directory: Bundle.main.bundleURL
             .appendingPathComponent("Contents/Resources/SoundPacks/stronghold", isDirectory: true),
             sounds: ["GreetingsSire.wav", "WoodNeeded.wav", "BuildingsAreOnFire.wav", "GreatestLord.wav",
@@ -70,7 +70,7 @@ struct SoundPackRegistry {
             eventSounds: [.opened: "GreetingsSire.wav", .changesRequested: "WoodNeeded.wav",
                           .ciFailed: "BuildingsAreOnFire.wav", .merged: "GreatestLord.wav",
                           .mergeReady: "Excellent.wav", .committed: "ItsARout.wav",
-                          .commented: "ConstructingSiegeEquipment.wav", .issueOpened: "OnceMoreUntoTheBreach.wav"])
+                          .commented: "ConstructingSiegeEquipment.wav", .issueOpened: "OnceMoreUntoTheBreach.wav"], fallback: peon)
         return SoundPackRegistry(packs: [peon, stronghold], defaultID: peon.id)
     }()
 }
