@@ -156,6 +156,9 @@ struct AccountState: Codable {
     var issues: IssueState?
     var opened: OpenedState?
     var commits: CommitState?
+    var ciFailures: CIState?
+    var reviewAssignments: ReviewAssignmentState?
+    var mergeReady: MergeReadyState?
     var comments: CommentState?
 
     func pending(_ prs: [MergedPR]) -> [MergedPR] {
@@ -417,7 +420,7 @@ struct StateStore {
     func load(login: String, now: Date) throws -> AccountState {
         let file = directory.appendingPathComponent("\(login).json")
         guard FileManager.default.fileExists(atPath: file.path) else {
-            return AccountState(startedAt: now, lastCheck: now, issues: IssueState(startedAt: now, lastCheck: now), opened: OpenedState(startedAt: now, lastCheck: now), commits: CommitState(startedAt: now, lastCheck: now), comments: CommentState(startedAt: now, lastCheck: now))
+            return AccountState(startedAt: now, lastCheck: now, issues: IssueState(startedAt: now, lastCheck: now), opened: OpenedState(startedAt: now, lastCheck: now), commits: CommitState(startedAt: now, lastCheck: now), comments: CommentState(startedAt: now, lastCheck: now, requestsStartedAt: now))
         }
         do {
             var state = try JSONDecoder().decode(AccountState.self, from: Data(contentsOf: file))
@@ -425,6 +428,7 @@ struct StateStore {
             if state.issues == nil { state.issues = IssueState(startedAt: now, lastCheck: now) }
             if state.opened == nil { state.opened = OpenedState(startedAt: now, lastCheck: now) }
             if state.comments == nil { state.comments = CommentState(startedAt: now, lastCheck: now) }
+            if state.comments?.requestsStartedAt == nil { state.comments?.requestsStartedAt = now }
             if state.commits == nil { state.commits = CommitState(startedAt: now, lastCheck: now) }
             return state
         } catch {

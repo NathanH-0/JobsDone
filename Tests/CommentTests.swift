@@ -60,6 +60,37 @@ struct CommentTests {
         }
     }
 
+    @MainActor @Test func requestedReviewIsDeliveredOnceWithOrWithoutSummary() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = StateStore(directory: root)
+        try store.save(try store.load(login: "alice", now: start), login: "alice")
+        let github = GitHubResponses(login: { "alice" }, merged: { _, _ in [] }, opened: { _, _ in [] },
+                                     candidates: { _, _, _ in [] }, commits: { _ in [] }, commentCandidates: { _, _ in [candidate] },
+                                     comments: { candidate, since in
+            try GitHub.comments(on: candidate, since: since) { args in
+                guard args.last?.contains("/reviews?") == true else { return Data("[]".utf8) }
+                let rows: [[String: Any]] = [("bob", "Please revise"), ("cam", ""), ("ALICE", "Own review")].enumerated().map { i, pair in
+                    ["id": i, "user": ["login": pair.0], "state": "CHANGES_REQUESTED", "body": pair.1,
+                     "html_url": pr.url + "#pullrequestreview-\(i)", "submitted_at": "2023-11-14T22:13:21Z"]
+                }
+                return try JSONSerialization.data(withJSONObject: rows)
+            }
+        }, issues: { _, _ in [] })
+        var deliveries: [Delivery] = []
+        for _ in 0..<2 {
+            let session = PollingSession(github: github, store: store, now: { start.addingTimeInterval(10) }, paused: { false },
+                                         prepareDelivery: {}, playSound: { _, _ in false }, post: { deliveries.append($0) })
+            await session.run()
+        }
+        #expect(deliveries.map(\.event) == [.changesRequested, .changesRequested])
+        #expect(deliveries.map(\.body) == ["@bob: Please revise", "@cam: " + pr.title])
+        #expect(deliveries.last?.url == pr.url + "#pullrequestreview-1")
+        let state = try store.load(login: "alice", now: start)
+        #expect(state.comments?.recent.isEmpty == true)
+        #expect(state.comments?.recentRequests?.count == 2)
+    }
+
     @Test func candidatesUseAuthoredPRWindow() throws {
         let candidates = try GitHub.commentCandidates(login: "alice", since: start) { args in
             #expect(args.contains { $0.contains("author:alice updated:>=") })

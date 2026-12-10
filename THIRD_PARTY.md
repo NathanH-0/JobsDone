@@ -19,3 +19,12 @@ The bundled, unmodified `Resources/SoundPacks/peon/Hmmm.wav` is the Warcraft III
 The bundled, unmodified `Resources/SoundPacks/peon/SomethingNeedDoing.wav` is the Warcraft III Orc Peon “Something need doing?” selection voice line, owned by Blizzard Entertainment. Downloaded from [PeonPing/og-packs, peon pack](https://github.com/PeonPing/og-packs/tree/5d1245fe0188c8da775ca8875c32ee7bf8d92c57/peon), contributed by tonyyont. The manifest declares CC BY-NC 4.0; Blizzard retains underlying game audio rights. Original filename: `PeonWhat4.wav`. SHA-256: `6ee4f9d9f9d2fede1f953a196de8875dba2ffefa0c5c732adad3de45bbaf090e`.
 
 The bundled, unmodified `Resources/SoundPacks/peon/GetEm.wav` is the Warcraft III Orc Peon “Get ’em!” attack voice line, owned by Blizzard Entertainment. Downloaded from [PeonPing/og-packs, peon pack](https://github.com/PeonPing/og-packs/tree/5d1245fe0188c8da775ca8875c32ee7bf8d92c57/peon), contributed by tonyyont. The pack manifest declares CC BY-NC 4.0; Blizzard retains underlying game audio rights. Original filename: `PeonYesAttack2.wav`. SHA-256: `bdf41f5f2d94103c8ef7a965701654a3921063920c7d98abd49c85eb064e1707`.
+
+The following bundled, unmodified clips are Warcraft III Orc Peon voice lines owned by Blizzard Entertainment. They come from tonyyont’s Peon pack, whose manifest declares CC BY-NC 4.0. Blizzard retains the underlying game audio rights. [Upstream pack manifest](https://github.com/PeonPing/og-packs/blob/5d1245fe0188c8da775ca8875c32ee7bf8d92c57/peon/openpeon.json)
+
+| Bundled file | Original filename | SHA-256 |
+| --- | --- | --- |
+| `OkieDokie.wav` | `PeonYes4.wav` | `89b9f19fec29fde3b513cc98bcf1614a6d264850f65e6816a4483ac49dc34cc2` |
+| `ReadyToWork.wav` | `PeonReady1.wav` | `c821c124004af55b1d1bc97261e4f4521e234b78748addd585b3f03711f64584` |
+| `NotThatKindOfOrc.wav` | `PeonAngry4.wav` | `39493727ee0dc6f134ee1c666c63240c6c9df77bceb8b529b549aa980d3849df` |
+| `WhatYouWant.wav` | `PeonWhat3.wav` | `4e8197030f01cbaef968ddb9566f19bfd68b3af622748238a3049d218bb64eed` |

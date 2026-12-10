@@ -7,6 +7,9 @@ struct CommentNotice: Codable, Equatable {
     let body: String
     let url: String
     let createdAt: Date
+    var changesRequested: Bool?
+
+    var summary: String { body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? pr.title : body }
 }
 
 struct CommentCandidate: Codable, Equatable {
@@ -37,6 +40,8 @@ struct CommentState: Codable {
     var lastCheck: Date
     var delivered: Set<String> = []
     var recent: [CommentNotice] = []
+    var recentRequests: [CommentNotice]?
+    var requestsStartedAt: Date?
     var checkpoints: [String: CommentCheckpoint]?
 
     func needsCheck(_ candidate: CommentCandidate) -> Bool {
@@ -54,14 +59,24 @@ struct CommentState: Codable {
 
     func pending(_ comments: [CommentNotice], login: String) -> [CommentNotice] {
         var seen = delivered
-        return comments.sorted { $0.createdAt < $1.createdAt }.filter {
-            $0.createdAt >= startedAt && $0.author.caseInsensitiveCompare(login) != .orderedSame
-                && seen.insert($0.id).inserted
+        return comments.sorted { $0.createdAt < $1.createdAt }.compactMap { notice in
+            guard notice.createdAt >= startedAt, notice.author.caseInsensitiveCompare(login) != .orderedSame,
+                  seen.insert(notice.id).inserted else { return nil }
+            guard notice.changesRequested == true, notice.createdAt < (requestsStartedAt ?? startedAt) else { return notice }
+            // Reviews predating the upgrade still qualify under the original comment rules.
+            guard !notice.body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+            var comment = notice
+            comment.changesRequested = nil
+            return comment
         }
     }
 
     mutating func record(_ comment: CommentNotice) {
         delivered.insert(comment.id)
+        if comment.changesRequested == true {
+            recentRequests = [comment] + (recentRequests ?? []).prefix(9)
+            return
+        }
         recent.removeAll { $0.id == comment.id }
         recent.insert(comment, at: 0)
         recent = Array(recent.prefix(10))
@@ -100,10 +115,12 @@ extension GitHub {
                         throw MonitorError(message: "GitHub returned inconsistent comment pages. Will retry.")
                     }
                     guard let created = kind == "review" ? entry.submitted_at : entry.created_at,
-                          created >= since, let author = entry.user?.login,
-                          let body = entry.body, !body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { continue }
+                          created >= since, let author = entry.user?.login else { continue }
+                    let request = kind == "review" && entry.state == "CHANGES_REQUESTED"
+                    let body = entry.body ?? ""
+                    guard request || !body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { continue }
                     result.append(CommentNotice(pr: pr, id: "\(pr.id)-\(kind)-\(entry.id)", author: author,
-                                                body: body, url: entry.html_url, createdAt: created))
+                                                body: body, url: entry.html_url, createdAt: created, changesRequested: request ? true : nil))
                 }
                 if entries.count < 100 { break }
                 page += 1
@@ -120,4 +137,5 @@ private struct CommentEntry: Decodable {
     let html_url: String
     let created_at: Date?
     let submitted_at: Date?
+    let state: String?
 }

@@ -12,6 +12,8 @@
 A tiny Mac menu bar app that makes Warcraft noises at your GitHub PRs and issues.
 
 Open one: **“Work work.”** Merge one: **“Job’s done!”**
+When required CI checks pass and your PR is ready to merge, you get a separate **Ready to merge** alert.
+
 Someone else commits to it: **“Hmmm?”**
 
 Someone else comments on it: **“Get ’em!”** Conversation comments, inline comments, and review messages each link to the comment.
@@ -32,7 +34,7 @@ gh auth login --hostname github.com
 ```
 
 Open **Job’s Done** from Applications, allow notifications, and leave it running.
-It watches PRs you authored and issues opened in repositories you own, using
+It watches PRs you authored, direct requests for your review, and issues opened in repositories you own, using
 your active GitHub CLI account.
 
 ## Uninstall

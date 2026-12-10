@@ -14,6 +14,10 @@ Peon's defaults are:
 | Event | Sound file |
 | --- | --- |
 | PR opened | `WorkWork.wav` |
+| PR ready to merge | `OkieDokie.wav` |
+| CI failed | `NotThatKindOfOrc.wav` |
+| Your review requested | `ReadyToWork.wav` |
+| Changes requested | `WhatYouWant.wav` |
 | PR merged | `JobsDone.wav` |
 | Other-author commit | `Hmmm.wav` |
 | Issue opened | `SomethingNeedDoing.wav` |

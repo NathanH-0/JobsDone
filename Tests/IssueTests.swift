@@ -4,6 +4,22 @@ import Testing
 import UserNotifications
 
 final class IssueTests {
+    @Test @MainActor func nativeNotificationActionsMatchDeliveredEvents() async {
+        var config = AppConfiguration.isolated(directory: FileManager.default.temporaryDirectory)
+        var requests: [UNNotificationRequest] = []
+        config.notificationOutput = { requests.append($0) }
+        let app = AppDelegate(configuration: config)
+        app.notificationState = .ready
+        app.preferences.nativeNotifications = true
+        let categories = AppDelegate.notificationCategories
+        for event in NotificationEvent.allCases {
+            await app.post(event: event, repository: "alice/repo", id: event.rawValue, subtitle: "", body: "", url: "")
+            let request = requests.first { $0.identifier == event.rawValue }
+            let category = categories.first { $0.identifier == request?.content.categoryIdentifier }
+            #expect(category?.actions.map(\.identifier) == [event == .issueOpened ? "OPEN_ISSUE" : "OPEN_PR"], "Action for \(event)")
+        }
+    }
+
     @Test @MainActor func testNativeIssueNotificationAndMute() async {
         var config = AppConfiguration.isolated(directory: FileManager.default.temporaryDirectory)
         var requests: [UNNotificationRequest] = []
@@ -11,7 +27,7 @@ final class IssueTests {
         let app = AppDelegate(configuration: config)
         app.notificationState = .ready
         app.preferences.nativeNotifications = true
-        await app.post(event: .issueOpened, repository: "alice/r", id: "issue-1", subtitle: "Issue opened", body: "Bug", url: "https://github.com/alice/r/issues/1", issueOpened: true)
+        await app.post(event: .issueOpened, repository: "alice/r", id: "issue-1", subtitle: "Issue opened", body: "Bug", url: "https://github.com/alice/r/issues/1")
         expectEqual(requests.count, 1)
         expectEqual(requests[0].content.title, "Something need doing?")
         expectEqual(requests[0].content.categoryIdentifier, "OPENED_ISSUE")
@@ -20,7 +36,7 @@ final class IssueTests {
         let mutedApp = AppDelegate(configuration: config)
         mutedApp.notificationState = .ready
         mutedApp.preferences.soundEnabled = false
-        await mutedApp.post(event: .issueOpened, repository: "alice/r", id: "issue-2", subtitle: "", body: "", url: "", issueOpened: true)
+        await mutedApp.post(event: .issueOpened, repository: "alice/r", id: "issue-2", subtitle: "", body: "", url: "")
         expectEqual(requests.count, 2)
         #expect(requests[1].content.sound == nil)
     }
