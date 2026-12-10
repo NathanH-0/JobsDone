@@ -2,7 +2,7 @@ import AppKit
 
 /// The kinds of GitHub events saved in menu history, in the order the app announces them.
 enum ActivityKind: CaseIterable {
-    case opened, merged, issue, commit, comment, mergeReady, ciFailed, changesRequested
+    case opened, merged, issue, commit, comment, mergeReady, ciFailed, changesRequested, reviewRequested
 
     var label: String {
         switch self {
@@ -12,6 +12,7 @@ enum ActivityKind: CaseIterable {
         case .commit: return "Commit"
         case .mergeReady: return "Ready to merge"
         case .ciFailed: return "CI failed"
+        case .reviewRequested: return "Review requested"
         case .changesRequested: return "Changes requested"
         case .comment: return "Comment"
         }
@@ -25,6 +26,7 @@ enum ActivityKind: CaseIterable {
         case .commit: return "Commits by Others"
         case .mergeReady: return "Ready to Merge"
         case .ciFailed: return "CI Failures"
+        case .reviewRequested: return "Your Review Requests"
         case .changesRequested: return "Changes Requested"
         case .comment: return "Comments by Others"
         }
@@ -38,6 +40,7 @@ enum ActivityKind: CaseIterable {
         case .commit: return "Commit by Others — “Hmmm?”"
         case .mergeReady: return "PR Ready to Merge — “Okie dokie”"
         case .ciFailed: return "CI Failed — “Me not that kind of orc!”"
+        case .reviewRequested: return "Your Review Requested — “Ready to work!”"
         case .changesRequested: return "Changes Requested — “What you want?”"
         case .comment: return "Comment by Others — “Get ’em!”"
         }
@@ -52,6 +55,7 @@ enum ActivityKind: CaseIterable {
         case .commit: return "Commit"
         case .mergeReady: return "Ready to merge"
         case .ciFailed: return "CI failed"
+        case .reviewRequested: return "Your review requested"
         case .changesRequested: return "Changes requested"
         case .comment: return "Comment"
         }
@@ -65,6 +69,7 @@ enum ActivityKind: CaseIterable {
         case .commit: return "chevron.left.forwardslash.chevron.right"
         case .mergeReady: return "checkmark.circle"
         case .ciFailed: return "xmark.circle"
+        case .reviewRequested: return "person.crop.circle.badge.checkmark"
         case .changesRequested: return "pencil.circle"
         case .comment: return "text.bubble"
         }
@@ -78,6 +83,7 @@ enum ActivityKind: CaseIterable {
         case .commit: return .systemTeal
         case .mergeReady: return .systemGreen
         case .ciFailed: return .systemRed
+        case .reviewRequested: return .systemIndigo
         case .changesRequested: return .systemOrange
         case .comment: return .systemBlue
         }
@@ -103,6 +109,7 @@ struct ActivityHistory: Equatable {
     var merged: [MergedPR] = []
     var issues: [OpenedIssue] = []
     var commits: [CommitNotice] = []
+    var assignments: [ReviewAssignment] = []
     var ready: [ObservedPR] = []
     var failures: [ObservedPR] = []
     var requests: [CommentNotice] = []
@@ -126,6 +133,10 @@ struct ActivityHistory: Equatable {
                                                actor: $0.commit.author.user?.login ?? "unknown author",
                                                repository: $0.pr.repository.nameWithOwner, number: $0.pr.number, url: $0.pr.url,
                                                date: $0.commit.committedDate) }
+        case .reviewRequested:
+            return assignments.map { ActivityEntry(kind: kind, id: $0.request.id, title: $0.request.title, actor: nil,
+                                                   repository: $0.request.repository.nameWithOwner, number: $0.request.number,
+                                                   url: $0.request.url, date: $0.observedAt) }
         case .mergeReady:
             return ready.map { ActivityEntry(kind: kind, id: $0.pr.noticeID, title: $0.pr.title, actor: nil,
                                              repository: $0.pr.repository.nameWithOwner, number: $0.pr.number,

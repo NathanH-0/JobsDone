@@ -16,6 +16,8 @@ remain in the menu after a notification disappears.
 
 **CI failed on your PR** opens the PR’s checks when a check or commit status fails on its current head, including optional checks. Existing failures stay quiet on the first poll. Another failing commit, or a new failure after an observed recovery, can alert again.
 
+**Your review requested** alerts when someone requests your review directly on an open PR. Click to open the PR. Existing requests stay quiet on the first successful check for each account. A new request for another review can alert again. Team-only requests are excluded.
+
 **Changes requested on your PR** opens the submitted review and names the reviewer. Each request gets one alert, including reviews with an empty summary. Both alerts have separate switches in Settings.
 
 ## Recent Activity

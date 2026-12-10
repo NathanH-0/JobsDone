@@ -55,7 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     static var notificationCategories: Set<UNNotificationCategory> {
         let action = UNNotificationAction(identifier: "OPEN_PR", title: "Open Pull Request", options: .foreground)
         let issueAction = UNNotificationAction(identifier: "OPEN_ISSUE", title: "Open Issue", options: .foreground)
-        let prCategories = ["COMMENT_PR", "COMMIT_PR", "MERGED_PR", "OPENED_PR", "READY_PR", "CI_FAILED_PR", "CHANGES_REQUESTED_PR"]
+        let prCategories = ["COMMENT_PR", "COMMIT_PR", "MERGED_PR", "OPENED_PR", "READY_PR", "CI_FAILED_PR", "CHANGES_REQUESTED_PR", "REVIEW_REQUESTED_PR"]
         var categories = Set(prCategories.map { UNNotificationCategory(identifier: $0, actions: [action], intentIdentifiers: []) })
         categories.insert(UNNotificationCategory(identifier: "OPENED_ISSUE", actions: [issueAction], intentIdentifiers: []))
         return categories
@@ -582,13 +582,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             session.recent = history.merged; session.recentOpened = history.opened; session.recentCommits = history.commits
             session.recentFailures = history.failures
             session.recentRequests = history.requests
+            session.recentAssignments = history.assignments
             session.recentReady = history.ready
             session.recentComments = history.comments
             session.lastCheck = lastCheck
             await session.run()
             login = session.login
             history = ActivityHistory(opened: session.recentOpened, merged: session.recent, issues: session.recentIssues,
-                                      commits: session.recentCommits, ready: session.recentReady, failures: session.recentFailures,
+                                      commits: session.recentCommits, assignments: session.recentAssignments, ready: session.recentReady, failures: session.recentFailures,
                                       requests: session.recentRequests, comments: session.recentComments)
             lastCheck = session.lastCheck; monitorError = session.monitorError
         }
@@ -629,6 +630,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         let soundEvent: NotificationEvent = event ?? sampleEvent
         let content = UNMutableNotificationContent()
         switch soundEvent {
+        case .reviewRequested: (content.title, content.categoryIdentifier) = ("Your review was requested", "REVIEW_REQUESTED_PR")
         case .mergeReady: (content.title, content.categoryIdentifier) = ("Ready to merge", "READY_PR")
         case .ciFailed: (content.title, content.categoryIdentifier) = ("CI failed", "CI_FAILED_PR")
         case .changesRequested: (content.title, content.categoryIdentifier) = ("Changes requested", "CHANGES_REQUESTED_PR")
@@ -673,6 +675,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         case .opened: runTest(event: .opened)
         case .issue: runTest(event: .issueOpened)
         case .commit: runTest(event: .committed)
+        case .reviewRequested: runTest(event: .reviewRequested)
         case .mergeReady: runTest(event: .mergeReady)
         case .ciFailed: runTest(event: .ciFailed)
         case .changesRequested: runTest(event: .changesRequested)
@@ -697,6 +700,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             await playSound(soundEvent: event)
             let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
             let subtitle: String = switch event {
+            case .reviewRequested: "Sample request for your review"
             case .mergeReady: "Sample PR ready to merge"
             case .ciFailed: "Sample failed CI checks"
             case .changesRequested: "Sample review requesting changes"

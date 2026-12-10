@@ -57,6 +57,6 @@ struct SoundPackRegistry {
                            "NotThatKindOfOrc.wav", "WhatYouWant.wav"],
                   eventSounds: [.opened: "WorkWork.wav", .merged: "JobsDone.wav",
                                 .committed: "Hmmm.wav", .issueOpened: "SomethingNeedDoing.wav", .commented: "GetEm.wav", .mergeReady: "OkieDokie.wav",
-                                .ciFailed: "NotThatKindOfOrc.wav", .changesRequested: "WhatYouWant.wav"])
+                                .ciFailed: "NotThatKindOfOrc.wav", .changesRequested: "WhatYouWant.wav", .reviewRequested: "ReadyToWork.wav"])
     ], defaultID: "peon")
 }

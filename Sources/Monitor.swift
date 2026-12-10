@@ -157,6 +157,7 @@ struct AccountState: Codable {
     var opened: OpenedState?
     var commits: CommitState?
     var ciFailures: CIState?
+    var reviewAssignments: ReviewAssignmentState?
     var mergeReady: MergeReadyState?
     var comments: CommentState?
 
