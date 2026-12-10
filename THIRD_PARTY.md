@@ -46,3 +46,19 @@ The following Firefly Studios recordings from the Crusader Sound Board were conv
 | `ConstructingSiegeEquipment.wav` | [constructingseigeequipment.mp3](https://jayd.ml/soundboard/constructingseigeequipment.mp3) | `38c6ba1537f028da79ebe25c4869c3d634a08e1f4a18b91b6a92fca7f2051d90` |
 | `OnceMoreUntoTheBreach.wav` | [oncemoreuntothebreach.mp3](https://jayd.ml/soundboard/oncemoreuntothebreach.mp3) | `7d9ce90013bf291d82631450101b5b56002f42ae705238aa8d3efe94dfe21089` |
 | `FeelThePower.wav` | [feelthepower.mp3](https://jayd.ml/soundboard/feelthepower.mp3) | `0bd82343d44b1f3f8d44a78a3d8623fa8a080e179a19b3fea226ee9e27d218c1` |
+
+## Old School RuneScape
+
+The clips in `Resources/SoundPacks/osrs/` are *Old School RuneScape* sound effects and jingles, owned by Jagex Ltd. Each was downloaded from its file page on the [Old School RuneScape Wiki](https://oldschool.runescape.wiki/) and converted to 16-bit PCM at 22,050 Hz mono. `SlayerBell.wav` drops the first 0.70 seconds of silence. `YouAreDead.wav` keeps the first 3.60 seconds and `QuestComplete.wav` the first 6.05 seconds, which drops trailing silence. No ownership of the recordings is claimed.
+
+| Bundled WAV | Source file | Source SHA-256 |
+| --- | --- | --- |
+| `Teleport.wav` | [Teleport.ogg](https://oldschool.runescape.wiki/w/File:Teleport.ogg) | `d2daf504203d499586a7f65ffe9db7ecb99275cc821715054ff34a8ddccebb44` |
+| `SlayerBell.wav` | [Slayer bell ringing.wav](https://oldschool.runescape.wiki/w/File:Slayer_bell_ringing.wav) | `e32e3c889e4103671565df23784366cb71fa60a7466cfcdff157666854886e44` |
+| `HighAlchemy.wav` | [High Level Alchemy.ogg](https://oldschool.runescape.wiki/w/File:High_Level_Alchemy.ogg) | `3b9b0cb6df3284644d86fb7fc55e1305a1d29e9ae3e545b13f6e69e15bd784a6` |
+| `WhipSpecial.wav` | [Abyssal whip special attack.wav](https://oldschool.runescape.wiki/w/File:Abyssal_whip_special_attack.wav) | `745ae68697f3cbae7989efc0e99388055032fb7ce770e2ae92185de5d3c1c8d7` |
+| `BlockTeleport.wav` | [Block teleport.ogg](https://oldschool.runescape.wiki/w/File:Block_teleport.ogg) | `f9780f08e37b3faf03342bcc3fd4d19b0da2fc2458a218a9559b60551c8a35ca` |
+| `YouAreDead.wav` | [You Are Dead!.ogg](https://oldschool.runescape.wiki/w/File:You_Are_Dead!.ogg) | `244219f4ba8de8cdea66e3d4126b3fd8604e967e530585176224481dab9cc57b` |
+| `UniqueDrop.wav` | [Unique drop sound effect.ogg](https://oldschool.runescape.wiki/w/File:Unique_drop_sound_effect.ogg) | `d6d9998faf240007c49d22793b3cc618524986373360a4eaed0f93c84627a023` |
+| `QuestComplete.wav` | [Quest Complete 1.ogg](https://oldschool.runescape.wiki/w/File:Quest_Complete_1.ogg) | `063868c43690ce3b4bd449a5d292c72054ac0f9deda87d8d7a51601143389f3d` |
+| `TownCrierBell.wav` | [Town Crier bell ringing.wav](https://oldschool.runescape.wiki/w/File:Town_Crier_bell_ringing.wav) | `badbc5361c3f2c328e366588ea25fcf46d8d1b3301367f6a9426e3d0d64cff6b` |

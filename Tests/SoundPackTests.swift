@@ -36,6 +36,9 @@ struct SoundPackTests {
                            url: "https://github.com/o/r/pull/1")
         }
         #expect(requests.count == NotificationEvent.allCases.count)
+        // Packs other than Peon get plain titles, not Peon's voice lines.
+        #expect(requests.map(\.content.title) == ["PR opened", "PR merged", "New commit", "Issue opened", "New comment",
+                                                  "Ready to merge", "CI failed", "Changes requested", "Your review was requested"])
         let nativeNames = ["other-Hello.wav", "other-Done.wav", "other-Hello.wav", "other-Done.wav", "other-Hello.wav", "other-Done.wav", "other-Hello.wav", "other-Done.wav", "other-Hello.wav"]
         for (request, name) in zip(requests, nativeNames) {
             let sound = try #require(request.content.sound)
@@ -96,6 +99,29 @@ struct SoundPackTests {
             let sound = try #require(NSSound(contentsOf: wav, byReference: false))
             #expect(sound.duration > 0 && sound.duration < 30)
         }
+    }
+
+    @Test func osrsRoutesEveryEventToItsOwnClip() throws {
+        let osrs = SoundPackRegistry.bundled.pack(id: "osrs")
+        #expect(osrs.id == "osrs")
+        #expect(osrs.name == "OSRS")
+        let expected: [NotificationEvent: String] = [
+            .opened: "Teleport.wav", .reviewRequested: "SlayerBell.wav", .committed: "HighAlchemy.wav",
+            .commented: "WhipSpecial.wav", .changesRequested: "BlockTeleport.wav", .ciFailed: "YouAreDead.wav",
+            .mergeReady: "UniqueDrop.wav", .merged: "QuestComplete.wav", .issueOpened: "TownCrierBell.wav"]
+        #expect(Set(expected.keys) == Set(NotificationEvent.allCases))
+        let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Resources/SoundPacks/osrs")
+        for (event, name) in expected {
+            let file = osrs.fileURL(for: event)
+            #expect(file.lastPathComponent == name)
+            #expect(file.deletingLastPathComponent().lastPathComponent == "osrs")
+            #expect(osrs.notificationSoundName(for: event) == "osrs-" + name)
+            let clip = try #require(NSSound(contentsOf: folder.appendingPathComponent(name), byReference: false))
+            #expect(clip.duration > 0 && clip.duration < 30)
+        }
+        let bundled = try FileManager.default.contentsOfDirectory(atPath: folder.path).filter { $0.hasSuffix(".wav") }
+        #expect(Set(bundled) == Set(osrs.sounds))
     }
 
     @Test func bundledFilesArePlayableAndShort() throws {

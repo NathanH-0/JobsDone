@@ -27,6 +27,8 @@ The Stronghold pack plays the Scribe’s `GreetingsSire.wav` for opened PRs and 
 
 Direct review requests play “Feel the power” in Stronghold and “Ready to work!” in Peon.
 
+The OSRS pack (`osrs`) plays `Teleport.wav` for opened PRs, `SlayerBell.wav` for review requests, `HighAlchemy.wav` for commits by other authors, `WhipSpecial.wav` for comments, `BlockTeleport.wav` for requested changes, `YouAreDead.wav` for CI failures, `UniqueDrop.wav` for ready-to-merge PRs, `QuestComplete.wav` for merges, and `TownCrierBell.wav` for new issues. Its notification titles are plain event names, such as “PR opened”.
+
 The mapping supplies defaults in code; per-event sound selection in Settings
 is future work. The Settings
 **Sound pack** menu lists each registered pack by name. Peon is the default.

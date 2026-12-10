@@ -292,6 +292,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         MenuStyle.setCount(timeline.count, on: allRow, title: "All Activity")
     }
 
+    /// Test menu titles for packs whose clips differ from Peon's lines in `ActivityKind.testTitle`.
+    private static let packTestTitles: [String: [ActivityKind: String]] = [
+        "stronghold": [
+            .merged: "Merged PR — “You are the greatest lord”",
+            .reviewRequested: "Your Review Requested — “Feel the power”",
+            .mergeReady: "Ready to Merge — “Excellent”",
+            .commit: "Commit by Others — “It’s a rout”",
+            .comment: "Comment by Others — “Constructing siege equipment”",
+            .issue: "New Issue — “Once more unto the breach”",
+            .opened: "Opened PR — “Greetings, sire”",
+            .ciFailed: "CI Failed — “Buildings are on fire”",
+            .changesRequested: "Changes Requested — “Wood needed”"
+        ],
+        "osrs": [
+            .opened: "Opened PR — Teleport",
+            .reviewRequested: "Your Review Requested — Slayer bell",
+            .commit: "Commit by Others — High Level Alchemy",
+            .comment: "Comment by Others — Abyssal whip special",
+            .changesRequested: "Changes Requested — Teleport blocked",
+            .ciFailed: "CI Failed — “You Are Dead!”",
+            .mergeReady: "Ready to Merge — Unique drop",
+            .merged: "Merged PR — Quest Complete",
+            .issue: "New Issue — Town Crier bell"
+        ]
+    ]
+
     private func addControlRows() {
         checkRow = row("Check Now", #selector(checkNow), key: "r")
         checkRow?.image = MenuStyle.control("arrow.clockwise", "Check Now")
@@ -303,18 +329,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         tests.autoenablesItems = false
         tests.addItem(MenuStyle.sectionHeader(soundEnabled && systemSoundAllowed ? "Plays the sound and shows a notification" : "Sound is off — shows a notification only"))
         for kind in ActivityKind.allCases {
-            let title: String = switch (preferences.soundPack.id, kind) {
-            case ("stronghold", .merged): "Merged PR — “You are the greatest lord”"
-            case ("stronghold", .reviewRequested): "Your Review Requested — “Feel the power”"
-            case ("stronghold", .mergeReady): "Ready to Merge — “Excellent”"
-            case ("stronghold", .commit): "Commit by Others — “It’s a rout”"
-            case ("stronghold", .comment): "Comment by Others — “Constructing siege equipment”"
-            case ("stronghold", .issue): "New Issue — “Once more unto the breach”"
-            case ("stronghold", .opened): "Opened PR — “Greetings, sire”"
-            case ("stronghold", .ciFailed): "CI Failed — “Buildings are on fire”"
-            case ("stronghold", .changesRequested): "Changes Requested — “Wood needed”"
-            default: kind.testTitle
-            }
+            let title = Self.packTestTitles[preferences.soundPack.id]?[kind] ?? kind.testTitle
             let entry = row(title, #selector(runTest(_:)), in: tests)
             entry.representedObject = kind
             entry.image = MenuStyle.symbol(kind.symbol, tint: kind.tint, description: kind.label)
@@ -647,19 +662,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         case .ciFailed: (content.title, content.categoryIdentifier) = ("CI failed", "CI_FAILED_PR")
         case .changesRequested: (content.title, content.categoryIdentifier) = ("Changes requested", "CHANGES_REQUESTED_PR")
         case .commented:
-            content.title = preferences.soundPack.id == "stronghold" ? "New comment" : "Get ’em!"
+            content.title = preferences.soundPack.id == "peon" ? "Get ’em!" : "New comment"
             content.categoryIdentifier = "COMMENT_PR"
         case .issueOpened:
-            content.title = preferences.soundPack.id == "stronghold" ? "Issue opened" : "Something need doing?"
+            content.title = preferences.soundPack.id == "peon" ? "Something need doing?" : "Issue opened"
             content.categoryIdentifier = "OPENED_ISSUE"
         case .committed:
-            content.title = preferences.soundPack.id == "stronghold" ? "New commit" : "Hmmm?"
+            content.title = preferences.soundPack.id == "peon" ? "Hmmm?" : "New commit"
             content.categoryIdentifier = "COMMIT_PR"
         case .opened:
-            content.title = preferences.soundPack.id == "stronghold" ? "Greetings, sire" : "Work Work! ⚒"
+            content.title = ["peon": "Work Work! ⚒", "stronghold": "Greetings, sire"][preferences.soundPack.id] ?? "PR opened"
             content.categoryIdentifier = "OPENED_PR"
         case .merged:
-            content.title = preferences.soundPack.id == "stronghold" ? "PR merged" : "Job’s done! ⚒"
+            content.title = preferences.soundPack.id == "peon" ? "Job’s done! ⚒" : "PR merged"
             content.categoryIdentifier = "MERGED_PR"
         }
         content.subtitle = subtitle

@@ -72,6 +72,15 @@ struct SoundPackRegistry {
                           .mergeReady: "Excellent.wav", .committed: "ItsARout.wav",
                           .commented: "ConstructingSiegeEquipment.wav", .issueOpened: "OnceMoreUntoTheBreach.wav",
                           .reviewRequested: "FeelThePower.wav"])
-        return SoundPackRegistry(packs: [peon, stronghold], defaultID: peon.id)
+        let osrs = SoundPack(id: "osrs", name: "OSRS", directory: Bundle.main.bundleURL
+            .appendingPathComponent("Contents/Resources/SoundPacks/osrs", isDirectory: true),
+            sounds: ["Teleport.wav", "SlayerBell.wav", "HighAlchemy.wav", "WhipSpecial.wav", "BlockTeleport.wav",
+                     "YouAreDead.wav", "UniqueDrop.wav", "QuestComplete.wav", "TownCrierBell.wav"],
+            eventSounds: [.opened: "Teleport.wav", .reviewRequested: "SlayerBell.wav",
+                          .committed: "HighAlchemy.wav", .commented: "WhipSpecial.wav",
+                          .changesRequested: "BlockTeleport.wav", .ciFailed: "YouAreDead.wav",
+                          .mergeReady: "UniqueDrop.wav", .merged: "QuestComplete.wav",
+                          .issueOpened: "TownCrierBell.wav"])
+        return SoundPackRegistry(packs: [peon, stronghold, osrs], defaultID: peon.id)
     }()
 }
