@@ -1,7 +1,7 @@
 import Foundation
 
 /// Packs bundle named sounds and select a default sound for each event.
-struct SoundPack: Identifiable {
+final class SoundPack: Identifiable, Sendable {
     let id: String
     let name: String
     let directory: URL
@@ -9,26 +9,31 @@ struct SoundPack: Identifiable {
     let sounds: [String]
     let eventSounds: [NotificationEvent: String]
 
-    init(id: String, name: String, directory: URL, sounds: [String], eventSounds: [NotificationEvent: String]) {
+    private let fallback: SoundPack?
+
+    init(id: String, name: String, directory: URL, sounds: [String], eventSounds: [NotificationEvent: String], fallback: SoundPack? = nil) {
         precondition(!sounds.isEmpty && Set(sounds).count == sounds.count, "Sound filenames must be unique")
         precondition(sounds.allSatisfy { $0.range(of: "^[A-Za-z0-9_-]+\\.wav$", options: .regularExpression) != nil },
                      "Sounds must use filename-safe WAV names")
-        precondition(NotificationEvent.allCases.allSatisfy { eventSounds[$0].map(sounds.contains) == true },
+        precondition(NotificationEvent.allCases.allSatisfy { eventSounds[$0].map(sounds.contains) ?? (fallback != nil) },
                      "Every event must select a sound in the pack")
         self.id = id
         self.name = name
         self.directory = directory
         self.sounds = sounds
+        self.fallback = fallback
         self.eventSounds = eventSounds
     }
 
     func fileURL(for event: NotificationEvent) -> URL {
-        directory.appendingPathComponent(eventSounds[event]!)
+        if let filename = eventSounds[event] { return directory.appendingPathComponent(filename) }
+        return fallback!.fileURL(for: event)
     }
 
     // macOS notification sounds use unique filenames at the bundle resource root.
     func notificationSoundName(for event: NotificationEvent) -> String {
-        "\(id)-\(eventSounds[event]!)"
+        if let filename = eventSounds[event] { return "\(id)-\(filename)" }
+        return fallback!.notificationSoundName(for: event)
     }
 }
 
@@ -50,13 +55,23 @@ struct SoundPackRegistry {
         packs.first { $0.id == id } ?? defaultPack
     }
 
-    static let bundled = SoundPackRegistry(packs: [
-        SoundPack(id: "peon", name: "Peon", directory: Bundle.main.bundleURL
+    static let bundled: SoundPackRegistry = {
+        let peon = SoundPack(id: "peon", name: "Peon", directory: Bundle.main.bundleURL
             .appendingPathComponent("Contents/Resources/SoundPacks/peon", isDirectory: true),
                   sounds: ["WorkWork.wav", "JobsDone.wav", "Hmmm.wav", "SomethingNeedDoing.wav", "GetEm.wav", "OkieDokie.wav", "ReadyToWork.wav",
                            "NotThatKindOfOrc.wav", "WhatYouWant.wav"],
                   eventSounds: [.opened: "WorkWork.wav", .merged: "JobsDone.wav",
                                 .committed: "Hmmm.wav", .issueOpened: "SomethingNeedDoing.wav", .commented: "GetEm.wav", .mergeReady: "OkieDokie.wav",
                                 .ciFailed: "NotThatKindOfOrc.wav", .changesRequested: "WhatYouWant.wav", .reviewRequested: "ReadyToWork.wav"])
-    ], defaultID: "peon")
+        let stronghold = SoundPack(id: "stronghold", name: "Stronghold", directory: Bundle.main.bundleURL
+            .appendingPathComponent("Contents/Resources/SoundPacks/stronghold", isDirectory: true),
+            sounds: ["GreetingsSire.wav", "WoodNeeded.wav", "BuildingsAreOnFire.wav", "GreatestLord.wav",
+                     "Excellent.wav", "FeelThePower.wav", "ItsARout.wav", "ConstructingSiegeEquipment.wav", "OnceMoreUntoTheBreach.wav"],
+            eventSounds: [.opened: "GreetingsSire.wav", .changesRequested: "WoodNeeded.wav",
+                          .ciFailed: "BuildingsAreOnFire.wav", .merged: "GreatestLord.wav",
+                          .mergeReady: "Excellent.wav", .committed: "ItsARout.wav",
+                          .commented: "ConstructingSiegeEquipment.wav", .issueOpened: "OnceMoreUntoTheBreach.wav",
+                          .reviewRequested: "FeelThePower.wav"])
+        return SoundPackRegistry(packs: [peon, stronghold], defaultID: peon.id)
+    }()
 }

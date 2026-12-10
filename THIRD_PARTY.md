@@ -28,3 +28,21 @@ The following bundled, unmodified clips are Warcraft III Orc Peon voice lines ow
 | `ReadyToWork.wav` | `PeonReady1.wav` | `c821c124004af55b1d1bc97261e4f4521e234b78748addd585b3f03711f64584` |
 | `NotThatKindOfOrc.wav` | `PeonAngry4.wav` | `39493727ee0dc6f134ee1c666c63240c6c9df77bceb8b529b549aa980d3849df` |
 | `WhatYouWant.wav` | `PeonWhat3.wav` | `4e8197030f01cbaef968ddb9566f19bfd68b3af622748238a3049d218bb64eed` |
+
+## Stronghold Crusader
+
+`Resources/SoundPacks/stronghold/GreetingsSire.wav` is the Scribe’s English greeting from Firefly Studios’ 2002 *Stronghold Crusader*. The source file is `fx/Speech/General_Startgame.wav` in the UK v1.1 demo (SHA-256 `6a89358b93c5d988661f86d223968fe8cb0165599f1debf6c148bea8cb1bcc21` for the original WAV). The bundled clip contains the first 1.20 seconds (“Greetings, sire”), with a 10 ms fade at the end. It is decoded to 16-bit PCM at the original 22,050 Hz mono sample rate. Firefly Studios owns the game recording. [Archived English demo](https://ftp.zx.net.nz/pub/archive/ftp.gamers.org/pub/mirrors/ftp.gamesdomain.co.uk/demos/Stronghold_Crusader_Demo_V1-1_UK.exe)
+
+`BuildingsAreOnFire.wav` is the Scribe’s fire warning from Firefly Studios’ *Stronghold Crusader*. The [source MP3](https://jayd.ml/soundboard/buildingsonfire.mp3) (SHA-256 `a347f31e91673839fd76daf11b8a4d8767f04217bd7672d81def5d1b2ffb2111`) was converted to 22,050 Hz mono PCM.
+
+The following Firefly Studios recordings from the Crusader Sound Board were converted to 22,050 Hz mono PCM.
+
+| Bundled WAV | Source MP3 | Source SHA-256 |
+| --- | --- | --- |
+| `GreatestLord.wav` | [greatestlord.mp3](https://jayd.ml/soundboard/greatestlord.mp3) | `ce65441bd76fbc2d9cc8c5755ddc58ba1e95b0a4d584a3c18aeb6a9865e94841` |
+| `Excellent.wav` | [excellent.mp3](https://jayd.ml/soundboard/excellent.mp3) | `a174a7eb0102bd4dc997f0a7502aacbeac52c44931f1d120a76d1f53abd01409` |
+| `WoodNeeded.wav` | [wood_needed.mp3](https://jayd.ml/soundboard/wood_needed.mp3) | `e9193e81b9b07b3a22b654aca29b1a42e1eb24a1c4e4bcf6c8d036feaf6f1baa` |
+| `ItsARout.wav` | [itsaroute.mp3](https://jayd.ml/soundboard/itsaroute.mp3) | `141f4c0922a76f1b9566ebc456e19d0ceeb586cfe910fbfb7b75c2ed6381e814` |
+| `ConstructingSiegeEquipment.wav` | [constructingseigeequipment.mp3](https://jayd.ml/soundboard/constructingseigeequipment.mp3) | `38c6ba1537f028da79ebe25c4869c3d634a08e1f4a18b91b6a92fca7f2051d90` |
+| `OnceMoreUntoTheBreach.wav` | [oncemoreuntothebreach.mp3](https://jayd.ml/soundboard/oncemoreuntothebreach.mp3) | `7d9ce90013bf291d82631450101b5b56002f42ae705238aa8d3efe94dfe21089` |
+| `FeelThePower.wav` | [feelthepower.mp3](https://jayd.ml/soundboard/feelthepower.mp3) | `0bd82343d44b1f3f8d44a78a3d8623fa8a080e179a19b3fea226ee9e27d218c1` |

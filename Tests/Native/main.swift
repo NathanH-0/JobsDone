@@ -74,6 +74,13 @@ MainActor.assumeIsolated {
         require(pack.titleOfSelectedItem == "Peon", "default sound pack is visible")
         app.sendAction(pack.action!, to: pack.target, from: pack)
         require(config.defaults.string(forKey: "soundPackID") == "peon", "sound pack action persists stable ID")
+        pack.selectItem(withTitle: "Stronghold")
+        app.sendAction(pack.action!, to: pack.target, from: pack)
+        require(delegate.preferences.soundPack.id == "stronghold", "Stronghold selection persists")
+        let preview = delegate.menu.items.first { $0.title == "Test Notifications" }?.submenu
+        require(preview?.items.contains { $0.title == "Opened PR — “Greetings, sire”" } == true, "opened PR preview names the Scribe greeting")
+        pack.selectItem(withTitle: "Peon")
+        app.sendAction(pack.action!, to: pack.target, from: pack)
         let polling = popups.first { $0.accessibilityLabel() == "GitHub polling interval" }!
         polling.selectItem(at: 3)
         app.sendAction(polling.action!, to: polling.target, from: polling)
