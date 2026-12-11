@@ -292,32 +292,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         MenuStyle.setCount(timeline.count, on: allRow, title: "All Activity")
     }
 
-    /// Test menu titles for packs whose clips differ from Peon's lines in `ActivityKind.testTitle`.
-    private static let packTestTitles: [String: [ActivityKind: String]] = [
-        "stronghold": [
-            .merged: "Merged PR — “You are the greatest lord”",
-            .reviewRequested: "Your Review Requested — “Feel the power”",
-            .mergeReady: "Ready to Merge — “Excellent”",
-            .commit: "Commit by Others — “It’s a rout”",
-            .comment: "Comment by Others — “Constructing siege equipment”",
-            .issue: "New Issue — “Once more unto the breach”",
-            .opened: "Opened PR — “Greetings, sire”",
-            .ciFailed: "CI Failed — “Buildings are on fire”",
-            .changesRequested: "Changes Requested — “Wood needed”"
-        ],
-        "osrs": [
-            .opened: "Opened PR — Teleport",
-            .reviewRequested: "Your Review Requested — Slayer bell",
-            .commit: "Commit by Others — High Level Alchemy",
-            .comment: "Comment by Others — Abyssal whip special",
-            .changesRequested: "Changes Requested — Teleport blocked",
-            .ciFailed: "CI Failed — “You Are Dead!”",
-            .mergeReady: "Ready to Merge — Unique drop",
-            .merged: "Merged PR — Quest Complete",
-            .issue: "New Issue — Town Crier bell"
-        ]
-    ]
-
     private func addControlRows() {
         checkRow = row("Check Now", #selector(checkNow), key: "r")
         checkRow?.image = MenuStyle.control("arrow.clockwise", "Check Now")
@@ -329,7 +303,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         tests.autoenablesItems = false
         tests.addItem(MenuStyle.sectionHeader(soundEnabled && systemSoundAllowed ? "Plays the sound and shows a notification" : "Sound is off — shows a notification only"))
         for kind in ActivityKind.allCases {
-            let title = Self.packTestTitles[preferences.soundPack.id]?[kind] ?? kind.testTitle
+            let title = "\(kind.testLabel) — \(preferences.soundPack.cueLabel(for: kind.event))"
             let entry = row(title, #selector(runTest(_:)), in: tests)
             entry.representedObject = kind
             entry.image = MenuStyle.symbol(kind.symbol, tint: kind.tint, description: kind.label)
@@ -708,17 +682,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     @objc private func test() { runTest(event: .merged) }
 
     @objc private func runTest(_ sender: NSMenuItem) {
-        switch sender.representedObject as? ActivityKind {
-        case .opened: runTest(event: .opened)
-        case .issue: runTest(event: .issueOpened)
-        case .commit: runTest(event: .committed)
-        case .reviewRequested: runTest(event: .reviewRequested)
-        case .mergeReady: runTest(event: .mergeReady)
-        case .ciFailed: runTest(event: .ciFailed)
-        case .changesRequested: runTest(event: .changesRequested)
-        case .comment: runTest(event: .commented)
-        case .merged, nil: runTest(event: .merged)
-        }
+        runTest(event: (sender.representedObject as? ActivityKind)?.event ?? .merged)
     }
 
     private func runTest(event: NotificationEvent) {

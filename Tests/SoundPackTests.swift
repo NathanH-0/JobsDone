@@ -8,9 +8,9 @@ struct SoundPackTests {
     @Test @MainActor func selectedPackRoutesBothDeliveryPaths() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let peon = SoundPack(id: "peon", name: "Peon", directory: root.appendingPathComponent("peon"),
-                             sounds: ["Default.wav"], eventSounds: Dictionary(uniqueKeysWithValues: NotificationEvent.allCases.map { ($0, "Default.wav") }))
+                             soundLabels: ["Default.wav": "Default"], eventSounds: Dictionary(uniqueKeysWithValues: NotificationEvent.allCases.map { ($0, "Default.wav") }))
         let other = SoundPack(id: "other", name: "Other", directory: root.appendingPathComponent("other"),
-                              sounds: ["Hello.wav", "Done.wav", "Unused.wav"],
+                              soundLabels: ["Hello.wav": "Hello", "Done.wav": "Done", "Unused.wav": "Unused"],
                               eventSounds: [.opened: "Hello.wav", .merged: "Done.wav", .committed: "Hello.wav", .issueOpened: "Done.wav", .commented: "Hello.wav", .mergeReady: "Done.wav", .ciFailed: "Hello.wav", .changesRequested: "Done.wav", .reviewRequested: "Hello.wav"])
         let registry = SoundPackRegistry(packs: [peon, other], defaultID: "peon")
         var config = AppConfiguration.isolated(directory: root)

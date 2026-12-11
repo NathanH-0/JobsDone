@@ -6,7 +6,7 @@ final class NotificationSettingsController: NSWindowController {
     var onPollingIntervalChange: (() -> Void)?
     var onChange: (() -> Void)?
     var openSystemSettings: (() -> Void)?
-    private var eventSwitches: [NotificationEvent: NSSwitch] = [:]
+    private var eventControls: [NotificationEvent: (toggle: NSSwitch, label: NSTextField, trigger: String)] = [:]
     private let soundSwitch = NSSwitch()
     private let soundPack = NSPopUpButton()
     private let style = NSPopUpButton()
@@ -100,10 +100,10 @@ final class NotificationSettingsController: NSWindowController {
             (.changesRequested, "Changes requested on your PR", "When a reviewer submits a request for changes."),
             (.reviewRequested, "Your review requested", "When you are personally requested as a PR reviewer."),
             (.mergeReady, "PR ready to merge", "When required checks pass and GitHub allows the merge."),
-            (.merged, "PR merged", "“Job’s done” when your PR merges."),
-            (.committed, "Commits by others on your PRs", "“Hmmm?” for commits by other authors, including bots."),
-            (.commented, "Comments by others on your PRs", "“Get ’em!” for conversation, inline, and review comments."),
-            (.issueOpened, "Issues opened in your repositories", "“Something need doing?” when anyone opens an issue.")
+            (.merged, "PR merged", "When your PR merges."),
+            (.committed, "Commits by others on your PRs", "When another author, including a bot, commits to your PR."),
+            (.commented, "Comments by others on your PRs", "When someone leaves a conversation, inline, or review comment."),
+            (.issueOpened, "Issues opened in your repositories", "When anyone opens an issue in a repository you own.")
         ] {
             let toggle = NSSwitch()
             toggle.controlSize = .mini
@@ -111,9 +111,9 @@ final class NotificationSettingsController: NSWindowController {
             toggle.action = #selector(eventChanged(_:))
             toggle.identifier = NSUserInterfaceItemIdentifier(event.rawValue)
             toggle.setAccessibilityLabel(title)
-            toggle.setAccessibilityHelp(detail)
-            eventSwitches[event] = toggle
-            group.add(FormRow(title: title, detail: FormText.detail(detail), control: toggle))
+            let label = FormText.detail("")
+            eventControls[event] = (toggle, label, detail)
+            group.add(FormRow(title: title, detail: label, control: toggle))
         }
         let note = FormText.footnote("Turned-off events stay in history and won’t notify later.")
         let footer = NSStackView(views: [note, link("About test notifications…", action: #selector(aboutTests))])
@@ -227,7 +227,13 @@ final class NotificationSettingsController: NSWindowController {
     }
     func refresh(systemSoundAllowed: Bool? = nil) {
         if let systemSoundAllowed { self.systemSoundAllowed = systemSoundAllowed }
-        for (event, toggle) in eventSwitches { toggle.state = preferences.isEnabled(event) ? .on : .off }
+        let selectedPack = preferences.soundPack
+        for (event, row) in eventControls {
+            let description = "\(row.trigger) Plays \(selectedPack.cueLabel(for: event))."
+            row.toggle.state = preferences.isEnabled(event) ? .on : .off
+            row.label.stringValue = description
+            row.toggle.setAccessibilityHelp(description)
+        }
         soundPack.selectItem(at: preferences.soundPacks.packs.firstIndex { $0.id == preferences.soundPack.id } ?? 0)
         soundSwitch.state = preferences.soundEnabled ? .on : .off
         soundStatus.stringValue = "macOS sound is off for Job’s Done. Turn it on in macOS Notification Settings below."

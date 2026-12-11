@@ -6,8 +6,8 @@ ASCII letters, digits, underscores, and hyphens, followed by `.wav`.
 Use a unique pack ID with lowercase ASCII letters, digits, and hyphens. Keep the ID stable so saved selections continue to work.
 
 Add a `SoundPack` to `SoundPackRegistry.bundled` in `Sources/SoundPack.swift`.
-Set its directory to the matching folder in the app bundle, list its filenames
-in `sounds`, and map each supported `NotificationEvent` to a filename in `eventSounds`. A pack with a partial mapping must provide a fallback pack for the remaining events.
+Set its directory to the matching folder in the app bundle, pair each filename with its user-facing cue name
+in `soundLabels`, and map each supported `NotificationEvent` to a filename in `eventSounds`. A pack with a partial mapping must provide a fallback pack for the remaining events.
 Events can share a file, and packs can include sounds that no event selects.
 Peon's defaults are:
 

@@ -71,21 +71,41 @@ MainActor.assumeIsolated {
         window.center()
         let popups = controls.compactMap { $0 as? NSPopUpButton }
         let pack = popups.first { $0.accessibilityLabel() == "Sound pack" }!
+        @MainActor func checkEventDetails(_ expected: [NotificationEvent: String]) {
+            let labels = controls.compactMap { $0 as? NSTextField }.map { $0.stringValue }
+            require(expected.count == NotificationEvent.allCases.count, "every event has an expected cue")
+            for (kind, cue) in expected {
+                let toggle = switches.first { $0.identifier?.rawValue == kind.rawValue }
+                let help = toggle?.accessibilityHelp() ?? ""
+                require(help.contains(cue) && labels.contains(help), "\(kind) shows and announces \(cue)")
+            }
+        }
+        let peonCues: [NotificationEvent: String] = [.opened: "Work Work!", .merged: "Job’s done!", .ciFailed: "Me not that kind of orc!",
+            .mergeReady: "Okie dokie", .committed: "Hmmm?", .commented: "Get ’em!", .issueOpened: "Something need doing?",
+            .changesRequested: "What you want?", .reviewRequested: "Ready to work!"]
+        checkEventDetails(peonCues)
         require(pack.titleOfSelectedItem == "Peon", "default sound pack is visible")
         app.sendAction(pack.action!, to: pack.target, from: pack)
         require(config.defaults.string(forKey: "soundPackID") == "peon", "sound pack action persists stable ID")
         pack.selectItem(withTitle: "Stronghold")
         app.sendAction(pack.action!, to: pack.target, from: pack)
         require(delegate.preferences.soundPack.id == "stronghold", "Stronghold selection persists")
+        checkEventDetails([.opened: "Greetings, sire", .merged: "You are the greatest lord", .reviewRequested: "Feel the power",
+            .mergeReady: "Excellent", .committed: "It’s a rout", .commented: "Constructing siege equipment", .issueOpened: "Once more unto the breach",
+            .ciFailed: "Buildings are on fire", .changesRequested: "Wood needed"])
         let preview = delegate.menu.items.first { $0.title == "Test Notifications" }?.submenu
         require(preview?.items.contains { $0.title == "Opened PR — “Greetings, sire”" } == true, "opened PR preview names the Scribe greeting")
         pack.selectItem(withTitle: "OSRS")
         app.sendAction(pack.action!, to: pack.target, from: pack)
         require(delegate.preferences.soundPack.id == "osrs", "OSRS selection persists")
+        checkEventDetails([.opened: "Teleport", .merged: "Quest Complete", .reviewRequested: "Slayer bell", .mergeReady: "Unique drop",
+            .committed: "High Level Alchemy", .commented: "Abyssal whip special", .issueOpened: "Town Crier bell",
+            .ciFailed: "You Are Dead!", .changesRequested: "Teleport blocked"])
         let osrsPreview = delegate.menu.items.first { $0.title == "Test Notifications" }?.submenu
         require(osrsPreview?.items.contains { $0.title == "Merged PR — Quest Complete" } == true, "merged PR preview names Quest Complete")
         pack.selectItem(withTitle: "Peon")
         app.sendAction(pack.action!, to: pack.target, from: pack)
+        checkEventDetails(peonCues)
         let polling = popups.first { $0.accessibilityLabel() == "GitHub polling interval" }!
         polling.selectItem(at: 3)
         app.sendAction(polling.action!, to: polling.target, from: polling)
@@ -214,7 +234,7 @@ MainActor.assumeIsolated {
         capture.waitUntilExit()
         print("Compositor capture exit: \(capture.terminationStatus)")
         let fixturePack = SoundPack(id: "fixture", name: "Fixture", directory: evidence,
-                                    sounds: ["Fixture.wav"], eventSounds: Dictionary(uniqueKeysWithValues: NotificationEvent.allCases.map { ($0, "Fixture.wav") }))
+                                    soundLabels: ["Fixture.wav": "Fixture"], eventSounds: Dictionary(uniqueKeysWithValues: NotificationEvent.allCases.map { ($0, "Fixture.wav") }))
         let registry = SoundPackRegistry(packs: [config.soundPacks.defaultPack, fixturePack], defaultID: "peon")
         let fixtureSettings = NotificationSettingsController(preferences: NotificationPreferences(defaults: config.defaults, soundPacks: registry))
         let fixturePopup = views(fixtureSettings.window!.contentView!).compactMap { $0 as? NSPopUpButton }

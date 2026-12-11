@@ -32,17 +32,31 @@ enum ActivityKind: CaseIterable {
         }
     }
 
-    var testTitle: String {
+    var event: NotificationEvent {
         switch self {
-        case .opened: return "Opened PR — “Work Work!”"
-        case .merged: return "Merged PR — “Job’s done!”"
-        case .issue: return "New Issue — “Something need doing?”"
-        case .commit: return "Commit by Others — “Hmmm?”"
-        case .mergeReady: return "PR Ready to Merge — “Okie dokie”"
-        case .ciFailed: return "CI Failed — “Me not that kind of orc!”"
-        case .reviewRequested: return "Your Review Requested — “Ready to work!”"
-        case .changesRequested: return "Changes Requested — “What you want?”"
-        case .comment: return "Comment by Others — “Get ’em!”"
+        case .opened: return .opened
+        case .merged: return .merged
+        case .issue: return .issueOpened
+        case .commit: return .committed
+        case .mergeReady: return .mergeReady
+        case .ciFailed: return .ciFailed
+        case .reviewRequested: return .reviewRequested
+        case .changesRequested: return .changesRequested
+        case .comment: return .commented
+        }
+    }
+
+    var testLabel: String {
+        switch self {
+        case .opened: return "Opened PR"
+        case .merged: return "Merged PR"
+        case .issue: return "New Issue"
+        case .commit: return "Commit by Others"
+        case .mergeReady: return "PR Ready to Merge"
+        case .ciFailed: return "CI Failed"
+        case .reviewRequested: return "Your Review Requested"
+        case .changesRequested: return "Changes Requested"
+        case .comment: return "Comment by Others"
         }
     }
 
