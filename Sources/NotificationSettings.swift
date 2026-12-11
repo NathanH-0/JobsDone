@@ -95,7 +95,7 @@ final class NotificationSettingsController: NSWindowController {
     private func eventsSection() -> NSView {
         let group = FormGroup()
         for (event, title, detail) in [
-            (NotificationEvent.opened, "PR opened", "“Work Work” when you open a PR, including drafts."),
+            (NotificationEvent.opened, "PR opened", "When you open a PR, including drafts."),
             (.ciFailed, "CI failed on your PR", "When a check fails on the current commit."),
             (.changesRequested, "Changes requested on your PR", "When a reviewer submits a request for changes."),
             (.reviewRequested, "Your review requested", "When you are personally requested as a PR reviewer."),

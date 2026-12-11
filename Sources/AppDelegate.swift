@@ -303,7 +303,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         tests.autoenablesItems = false
         tests.addItem(MenuStyle.sectionHeader(soundEnabled && systemSoundAllowed ? "Plays the sound and shows a notification" : "Sound is off — shows a notification only"))
         for kind in ActivityKind.allCases {
-            let entry = row(kind.testTitle, #selector(runTest(_:)), in: tests)
+            let title: String = switch (preferences.soundPack.id, kind) {
+            case ("stronghold", .merged): "Merged PR — “You are the greatest lord”"
+            case ("stronghold", .reviewRequested): "Your Review Requested — “Feel the power”"
+            case ("stronghold", .mergeReady): "Ready to Merge — “Excellent”"
+            case ("stronghold", .commit): "Commit by Others — “It’s a rout”"
+            case ("stronghold", .comment): "Comment by Others — “Constructing siege equipment”"
+            case ("stronghold", .issue): "New Issue — “Once more unto the breach”"
+            case ("stronghold", .opened): "Opened PR — “Greetings, sire”"
+            case ("stronghold", .ciFailed): "CI Failed — “Buildings are on fire”"
+            case ("stronghold", .changesRequested): "Changes Requested — “Wood needed”"
+            default: kind.testTitle
+            }
+            let entry = row(title, #selector(runTest(_:)), in: tests)
             entry.representedObject = kind
             entry.image = MenuStyle.symbol(kind.symbol, tint: kind.tint, description: kind.label)
         }
@@ -528,7 +540,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             return section
         }
         let setup = section("SIGN IN", "Install GitHub CLI, then run in Terminal:\ngh auth login --hostname github.com", command: "gh auth login --hostname github.com")
-        let watching = section("WHAT GETS CELEBRATED", "Your authored PRs: “Work Work” when opened, “Okie dokie” when ready to merge, “Job’s done” when merged, “Hmmm?” for commits by other GitHub authors on your PRs, and “Get ’em!” for their comments. You also get alerts when CI fails or a reviewer requests changes on your PR. “Something need doing?” when anyone opens an issue in a repository you own. Set the GitHub polling interval in Settings. Checks catch up after sleep. Earlier events stay silent.")
+        let watching = section("WHAT GETS CELEBRATED", "Your authored PRs: the selected pack’s greeting when opened, “Okie dokie” when ready to merge, “Job’s done” when merged, “Hmmm?” for commits by other GitHub authors on your PRs, and “Get ’em!” for their comments. You also get alerts when CI fails or a reviewer requests changes on your PR. “Something need doing?” when anyone opens an issue in a repository you own. Set the GitHub polling interval in Settings. Checks catch up after sleep. Earlier events stay silent.")
         let controlsHelp = section("CONTROLS", "Turn off Play Celebration Sound to mute without stopping checks. Pause holds new alerts until you resume. Test Notifications and Open at Login are in the Peon menu. Keyboard: ⌘⇧M opens the menu from Help; use arrow keys and Return on Recent Activity.")
         let notices = section("NOTIFICATIONS", "Peon toasts show the real portrait and may appear during Focus. Choose macOS Notification as the Notification style in Settings for system banners and Focus handling. PR and issue links stay in Recent Activity after a toast closes.")
         let controls = NSStackView()
@@ -634,11 +646,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         case .mergeReady: (content.title, content.categoryIdentifier) = ("Ready to merge", "READY_PR")
         case .ciFailed: (content.title, content.categoryIdentifier) = ("CI failed", "CI_FAILED_PR")
         case .changesRequested: (content.title, content.categoryIdentifier) = ("Changes requested", "CHANGES_REQUESTED_PR")
-        case .commented: (content.title, content.categoryIdentifier) = ("Get ’em!", "COMMENT_PR")
-        case .issueOpened: (content.title, content.categoryIdentifier) = ("Something need doing?", "OPENED_ISSUE")
-        case .committed: (content.title, content.categoryIdentifier) = ("Hmmm?", "COMMIT_PR")
-        case .opened: (content.title, content.categoryIdentifier) = ("Work Work! ⚒", "OPENED_PR")
-        case .merged: (content.title, content.categoryIdentifier) = ("Job’s done! ⚒", "MERGED_PR")
+        case .commented:
+            content.title = preferences.soundPack.id == "stronghold" ? "New comment" : "Get ’em!"
+            content.categoryIdentifier = "COMMENT_PR"
+        case .issueOpened:
+            content.title = preferences.soundPack.id == "stronghold" ? "Issue opened" : "Something need doing?"
+            content.categoryIdentifier = "OPENED_ISSUE"
+        case .committed:
+            content.title = preferences.soundPack.id == "stronghold" ? "New commit" : "Hmmm?"
+            content.categoryIdentifier = "COMMIT_PR"
+        case .opened:
+            content.title = preferences.soundPack.id == "stronghold" ? "Greetings, sire" : "Work Work! ⚒"
+            content.categoryIdentifier = "OPENED_PR"
+        case .merged:
+            content.title = preferences.soundPack.id == "stronghold" ? "PR merged" : "Job’s done! ⚒"
+            content.categoryIdentifier = "MERGED_PR"
         }
         content.subtitle = subtitle
         content.body = body
