@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.8.0](https://github.com/petzkod5/JobsDone/compare/v1.7.0...v1.8.0) (2026-12-10)
+
+
+### Features
+
+* add an Old School RuneScape sound pack ([#36](https://github.com/petzkod5/JobsDone/issues/36)) ([e26d8e0](https://github.com/petzkod5/JobsDone/commit/e26d8e02ac967bc6a01b98824620e2222514e008))
+* add Stronghold Crusader notification sound pack ([#35](https://github.com/petzkod5/JobsDone/issues/35)) ([93dffa5](https://github.com/petzkod5/JobsDone/commit/93dffa5917120387cae8df6df184cab0a6fcb084))
+* notify authors about merge readiness, CI failures, and requested changes ([#34](https://github.com/petzkod5/JobsDone/issues/34)) ([4d959ee](https://github.com/petzkod5/JobsDone/commit/4d959ee1c6fdefed4c23626f3b69125dcc464972))
+
+
+### Bug Fixes
+
+* **release:** avoid deprecated Homebrew macOS comparison ([#32](https://github.com/petzkod5/JobsDone/issues/32)) ([c9b47d9](https://github.com/petzkod5/JobsDone/commit/c9b47d9039cf35ffe36651cf054ce47d531c869a))
+
 ## [1.7.0](https://github.com/petzkod5/JobsDone/compare/v1.6.0...v1.7.0) (2026-11-13)
 
 
